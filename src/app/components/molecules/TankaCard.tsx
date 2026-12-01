@@ -5,6 +5,11 @@ import type { TankaTag } from '@/types/tanka'
 import { motion } from 'framer-motion'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import TankaLikeButton from './TankaLikeButton'
+import {
+  getCategoryDisplayName,
+  groupTagsByCategory,
+  splitTankaLines,
+} from './tankaCardView'
 
 interface TankaCardProps {
   tanka: string
@@ -26,11 +31,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
   const isDarkMode = useIsDarkMode()
   const waveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // 短歌を行に分割（メモ化）
-  const tankaLines = useMemo(
-    () => tanka.split('\n').filter((line) => line.trim()),
-    [tanka],
-  )
+  const tankaLines = useMemo(() => splitTankaLines(tanka), [tanka])
 
   // クリック時の降下演出（デバウンス）
   const handleClick = useCallback(() => {
@@ -49,28 +50,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
     })
   }, [createdAt])
 
-  // タグをカテゴリ別にグループ化（メモ化）
-  const groupedTags = useMemo(() => {
-    const groups: { [key: string]: TankaTag[] } = {}
-    tags.forEach((tag) => {
-      if (!groups[tag.category]) {
-        groups[tag.category] = []
-      }
-      groups[tag.category].push(tag)
-    })
-    return groups
-  }, [tags])
-
-  // カテゴリの表示名を取得
-  const getCategoryDisplayName = (category: string) => {
-    const categoryNames: { [key: string]: string } = {
-      kigo: '季語',
-      emotion: '感情',
-      theme: 'テーマ',
-      place: '場所',
-    }
-    return categoryNames[category] || category
-  }
+  const groupedTags = useMemo(() => groupTagsByCategory(tags), [tags])
 
   // 統一されたタグの色を取得
   const getTagColor = () => {
