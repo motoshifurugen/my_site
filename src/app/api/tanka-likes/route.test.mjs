@@ -6,6 +6,9 @@
 // @supabase/supabase-js・next/server・../utils/clientIp をモックへ張り替えて読み込む
 // （node:test + typescript のみ。新しいパッケージ無し、本物の Supabase へつながない）。
 //
+// Issue #394: BIGINT に収まらない tweetId と、JSON でない本文を 400 で拒否し、Supabase を読まない。
+// tweetIdValidation は外部に依存しないので、モックにせず本物を JS へ変換して通す。
+//
 // 実行: `node --import tsx --test src/app/api/tanka-likes/route.test.mjs`
 
 import assert from 'node:assert/strict'
@@ -17,7 +20,12 @@ import ts from 'typescript'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROUTE_SRC = path.join(__dirname, 'route.tsx')
+const TWEET_ID_VALIDATION_SRC = path.join(__dirname, 'tweetIdValidation.ts')
 const ROUTE_BUILD = path.join(__dirname, '.route.test-build.mjs')
+const TWEET_ID_VALIDATION_BUILD = path.join(
+  __dirname,
+  '.tweetIdValidation.test-build.mjs',
+)
 const SUPABASE_MOCK = path.join(__dirname, '.supabase.test-mock.mjs')
 const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 const CLIENTIP_MOCK = path.join(__dirname, '.clientIp.test-mock.mjs')
@@ -103,11 +111,16 @@ const loadModule = async () => {
   fs.writeFileSync(SUPABASE_MOCK, SUPABASE_MOCK_CODE)
   fs.writeFileSync(NEXT_MOCK, NEXT_MOCK_CODE)
   fs.writeFileSync(CLIENTIP_MOCK, CLIENTIP_MOCK_CODE)
+  fs.writeFileSync(
+    TWEET_ID_VALIDATION_BUILD,
+    transpile(TWEET_ID_VALIDATION_SRC),
+  )
 
   const code = transpile(ROUTE_SRC)
     .replaceAll('@supabase/supabase-js', toRel(SUPABASE_MOCK))
     .replaceAll('next/server', toRel(NEXT_MOCK))
     .replaceAll('../utils/clientIp', toRel(CLIENTIP_MOCK))
+    .replaceAll('./tweetIdValidation', toRel(TWEET_ID_VALIDATION_BUILD))
   fs.writeFileSync(ROUTE_BUILD, code)
 
   return import(`${ROUTE_BUILD}?t=${process.pid}`)
@@ -131,11 +144,18 @@ const callsOf = (fixture, op) => fixture.calls.filter((c) => c.op === op)
 // Number へ変換すると精度が落ちる桁数。route が文字列のまま扱うかを確かめる。
 const LONG_TWEET_ID = '1234567890123456789'
 
+// tanka_likes.tweet_id（BIGINT）の最大値。
+const MAX_BIGINT = '9223372036854775807'
+
 const INVALID_TWEET_IDS = [
   { label: '空', value: '' },
   { label: '数字以外を含む（12a）', value: '12a' },
   { label: '負号付き（-1）', value: '-1' },
   { label: '小数（1.5）', value: '1.5' },
+  {
+    label: 'BIGINT の上限超え（9223372036854775808）',
+    value: '9223372036854775808',
+  },
 ]
 
 const ENV_KEYS = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
@@ -164,7 +184,13 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
 
   after(() => {
     delete globalThis.__TANKA_LIKES_TEST_FIXTURE__
-    for (const f of [ROUTE_BUILD, SUPABASE_MOCK, NEXT_MOCK, CLIENTIP_MOCK]) {
+    for (const f of [
+      ROUTE_BUILD,
+      TWEET_ID_VALIDATION_BUILD,
+      SUPABASE_MOCK,
+      NEXT_MOCK,
+      CLIENTIP_MOCK,
+    ]) {
       if (fs.existsSync(f)) fs.rmSync(f)
     }
   })
@@ -197,7 +223,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
 
     for (const { label, value } of INVALID_TWEET_IDS) {
       it(`tweetId が${label}のときは 400 を返し、Supabase を読まない`, async () => {
-        // Given: 数字だけの文字列でない tweetId
+        // Given: 数字だけでないか、BIGINT の上限を超える tweetId
         // When: GET を呼ぶ
         // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
         const query = `?tweetId=${encodeURIComponent(value)}`
@@ -221,6 +247,15 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         })
       })
     }
+
+    it('tweetId が BIGINT の上限ちょうどのときは 200 を返す', async () => {
+      // Given: 上限 9223372036854775807
+      // When: GET を呼ぶ
+      // Then: status 200・応答の tweetId は送った文字列と一致する
+      const { status, body } = await callGet(`?tweetId=${MAX_BIGINT}`)
+      assert.equal(status, 200)
+      assert.equal(body.tweetId, MAX_BIGINT)
+    })
 
     it('正しい tweetId で自分のいいねが無いときは isLiked=false を返す', async () => {
       // Given: いいね数 3・自分のいいね行は無い
@@ -304,6 +339,17 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       return { status: response.status, body: await response.json(), fixture }
     }
 
+    // JSON の解釈の失敗は、本物の Request に本文の文字列を渡して起こす。
+    const callPostRaw = async (rawBody) => {
+      const fixture = setFixture({})
+      const request = new Request('http://localhost/api/tanka-likes', {
+        method: 'POST',
+        body: rawBody,
+      })
+      const response = await POST(request)
+      return { status: response.status, body: await response.json(), fixture }
+    }
+
     it('POST が関数としてエクスポートされている', () => {
       assert.equal(typeof POST, 'function')
     })
@@ -320,7 +366,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
 
     for (const { label, value } of INVALID_TWEET_IDS) {
       it(`tweetId が${label}のときは 400 を返し、Supabase を読まない`, async () => {
-        // Given: 数字だけの文字列でない tweetId と正しい liked
+        // Given: 数字だけでないか、BIGINT の上限を超える tweetId と、正しい liked
         // When: POST を呼ぶ
         // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
         const { status, body, fixture } = await callPost({
@@ -332,6 +378,70 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         assert.equal(fixture.calls.length, 0)
       })
     }
+
+    for (const { label, rawBody } of [
+      { label: '空', rawBody: '' },
+      { label: 'JSON でない文字列', rawBody: 'not json' },
+      {
+        label: '途中で切れた JSON',
+        rawBody: '{"tweetId":"123","liked":true',
+      },
+    ]) {
+      it(`本文が${label}のときは 400 を返し、Supabase を読まない`, async () => {
+        // Given: request.json() が失敗する本文
+        // When: POST を呼ぶ
+        // Then: status 400・error='リクエストボディが不正です'・from() は呼ばれない
+        const { status, body, fixture } = await callPostRaw(rawBody)
+        assert.equal(status, 400)
+        assert.equal(body.error, 'リクエストボディが不正です')
+        assert.equal(fixture.calls.length, 0)
+      })
+    }
+
+    for (const { label, body: requestBody } of [
+      { label: 'JSON の null', body: null },
+      { label: 'JSON の文字列', body: '123' },
+      { label: 'JSON の配列', body: ['123', true] },
+      {
+        label: 'data で包んだ値',
+        body: { data: { tweetId: '123', liked: true } },
+      },
+    ]) {
+      it(`本文が${label}のときは tweetId が無いものとして 400 を返し、Supabase を読まない`, async () => {
+        // Given: JSON だが、root に tweetId が無い本文
+        // When: POST を呼ぶ
+        // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+        const { status, body, fixture } = await callPost(requestBody)
+        assert.equal(status, 400)
+        assert.equal(body.error, 'tweetIdが必要です')
+        assert.equal(fixture.calls.length, 0)
+      })
+    }
+
+    it('tweetId が JSON の数値のときは 400 を返し、Supabase を読まない', async () => {
+      // Given: 文字列でない tweetId と正しい liked
+      // When: POST を呼ぶ
+      // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+      const { status, body, fixture } = await callPost({
+        tweetId: 123,
+        liked: true,
+      })
+      assert.equal(status, 400)
+      assert.equal(body.error, 'tweetIdが必要です')
+      assert.equal(fixture.calls.length, 0)
+    })
+
+    it('tweetId が BIGINT の上限ちょうどのときは 200 を返す', async () => {
+      // Given: 上限 9223372036854775807 と正しい liked
+      // When: POST を呼ぶ
+      // Then: status 200・応答の tweetId は送った文字列と一致する
+      const { status, body } = await callPost({
+        tweetId: MAX_BIGINT,
+        liked: true,
+      })
+      assert.equal(status, 200)
+      assert.equal(body.tweetId, MAX_BIGINT)
+    })
 
     const INVALID_LIKED = [
       { label: '文字列 "true"', body: { tweetId: '123', liked: 'true' } },
