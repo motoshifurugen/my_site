@@ -4,27 +4,15 @@
 """
 
 import unittest
-import sys
-import os
 
-# テスト対象のモジュールをインポート
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fetch_and_store_tanka_supabase import TankaCollector
+from collector_support import create_collector
 
 
 class TestTankaExtraction(unittest.TestCase):
     """短歌抽出機能のテストクラス"""
     
     def setUp(self):
-        """テスト前の準備"""
-        # 環境変数を設定（テスト用ダミー値）
-        os.environ.update({
-            'X_BEARER_TOKEN': 'dummy_token',
-            'X_USER_ID': '123456789',
-            'SUPABASE_URL': 'https://dummy.supabase.co',
-            'SUPABASE_SERVICE_ROLE_KEY': 'dummy_key'
-        })
-        self.collector = TankaCollector()
+        self.collector = create_collector()
     
     def test_extract_tanka_with_brackets(self):
         """【】がある場合の短歌抽出テスト"""
