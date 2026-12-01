@@ -48,6 +48,11 @@ import {
   isCharacterImageKey,
 } from '../data/sceneAssets'
 import { getClickResult, getNextScenePosition } from '../data/sceneProgress'
+import {
+  getTextBoxStyle,
+  getTransitionOverlayStyle,
+  type TransitionPhase,
+} from '../data/transitionStyle'
 import TapRipple from './TapRipple'
 
 const LANGUAGE_STORAGE_KEY = 'rpg_language'
@@ -252,9 +257,8 @@ const ChapterPlayer = () => {
   const [currentLineIndex, setCurrentLineIndex] = useState(0)
   const [completedLineKey, setCompletedLineKey] = useState<string | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const [transitionPhase, setTransitionPhase] = useState<
-    'idle' | 'fadeOut' | 'white' | 'waiting' | 'fadeIn'
-  >('idle')
+  const [transitionPhase, setTransitionPhase] =
+    useState<TransitionPhase>('idle')
   const [showChapterTitle, setShowChapterTitle] = useState(false)
   const [chapterTitleOpacity, setChapterTitleOpacity] = useState(0)
   const [chapterTitleTransform, setChapterTitleTransform] =
@@ -547,63 +551,6 @@ const ChapterPlayer = () => {
       // シーンの切り替えは遷移アニメーション中（白画面で覆われている間）に行う
       beginSceneTransition()
     }
-  }
-
-  // 遷移アニメーションのスタイルを計算
-  const getTransitionOverlayStyle = (): React.CSSProperties => {
-    if (transitionPhase === 'idle') {
-      return { opacity: 0, pointerEvents: 'none' }
-    }
-
-    if (transitionPhase === 'fadeOut') {
-      return {
-        opacity: 0,
-        transition: 'opacity 0.8s ease-out',
-        pointerEvents: 'none',
-      }
-    }
-
-    if (transitionPhase === 'white') {
-      return {
-        opacity: 1,
-        backgroundColor: 'rgba(220, 220, 220, 1)',
-        transition: 'opacity 0.4s ease-in',
-        pointerEvents: 'none',
-      }
-    }
-
-    if (transitionPhase === 'waiting') {
-      return {
-        opacity: 1,
-        backgroundColor: 'rgba(220, 220, 220, 1)',
-        pointerEvents: 'none',
-      }
-    }
-
-    // fadeIn phase
-    return {
-      opacity: 0,
-      backgroundColor: 'rgba(220, 220, 220, 1)',
-      transition: 'opacity 0.4s ease-out',
-      pointerEvents: 'none',
-    }
-  }
-
-  // テキストボックスのフェードアウトスタイル
-  const getTextBoxStyle = (): React.CSSProperties => {
-    if (
-      transitionPhase === 'fadeOut' ||
-      transitionPhase === 'white' ||
-      transitionPhase === 'waiting' ||
-      transitionPhase === 'fadeIn'
-    ) {
-      return {
-        opacity: 0,
-        transition:
-          transitionPhase === 'fadeOut' ? 'opacity 0.8s ease-out' : 'none',
-      }
-    }
-    return {}
   }
 
   // エンディングページを表示
@@ -976,7 +923,7 @@ const ChapterPlayer = () => {
       {/* 遷移オーバーレイ（白フェード用） */}
       <div
         className="absolute inset-0 z-50"
-        style={getTransitionOverlayStyle()}
+        style={getTransitionOverlayStyle(transitionPhase)}
       />
 
       {/* キャラクター画像 */}
@@ -1160,7 +1107,7 @@ const ChapterPlayer = () => {
             {/* 下部エリア：テキストボックス */}
             <div
               className="relative mb-4 h-32 border-t-2 border-white/20 bg-gradient-to-br from-slate-800 to-slate-900"
-              style={getTextBoxStyle()}
+              style={getTextBoxStyle(transitionPhase)}
             >
               {/* 話者名（左上に飛び出した領域） */}
               {currentLine.speaker && (
