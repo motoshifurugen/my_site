@@ -60,7 +60,7 @@ class TestMatchKeywords(unittest.TestCase):
     def test_match_keywords_regex(self):
         """regex に一致したときの点数のテスト"""
         # Given
-        dictionary = [create_entry('桜.く', 'regex', 100, 1, '春')]
+        dictionary = [create_entry('咲.', 'regex', 100, 1, '春')]
 
         # When
         result = self.collector._match_keywords('桜咲く', dictionary)
@@ -78,6 +78,28 @@ class TestMatchKeywords(unittest.TestCase):
 
         # Then
         self.assert_matches(result, [(1, 0.77)])
+
+    def test_match_keywords_partial(self):
+        """正規表現は一致せず、2文字以上のキーワードが本文に含まれるときの点数のテスト"""
+        # Given
+        dictionary = [create_entry('^咲', 'regex', 100, 1, '春')]
+
+        # When
+        result = self.collector._match_keywords('桜^咲く', dictionary)
+
+        # Then
+        self.assert_matches(result, [(1, 0.33)])
+
+    def test_match_keywords_partial_single_character(self):
+        """match_type が3種のどれでもないとき、1文字のキーワードは一致しないことのテスト"""
+        # Given
+        dictionary = [create_entry('桜', 'unknown', 100, 1, '春')]
+
+        # When
+        result = self.collector._match_keywords('桜咲く', dictionary)
+
+        # Then
+        self.assert_matches(result, [])
 
     def test_match_keywords_sorted_by_score(self):
         """一致が複数あるとき、点数の高い順に並ぶことのテスト"""
