@@ -1,14 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { getClientIP } from '../utils/clientIp'
-
-// tweet_idを正規化する関数（文字列として扱う）
-function normalizeTweetId(raw: unknown): string | null {
-  if (raw === undefined || raw === null) return null
-  const s = String(raw).trim()
-  if (!/^\d+$/.test(s)) return null
-  return s
-}
+import { parseTweetId } from './tweetIdValidation'
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     const url = new URL(request.url)
     const rawTweetId = url.searchParams.get('tweetId')
-    const tweetIdStr = normalizeTweetId(rawTweetId)
+    const tweetIdStr = parseTweetId(rawTweetId)
     const userIP = getClientIP(request)
 
     if (!tweetIdStr) {
@@ -93,9 +86,21 @@ export async function POST(request: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY,
     )
 
-    const payload = await request.json()
-    const tweetIdStr = normalizeTweetId(payload?.tweetId)
-    const liked = payload?.liked
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { error: 'リクエストボディが不正です' },
+        { status: 400 },
+      )
+    }
+
+    const { tweetId: rawTweetId, liked } = (body ?? {}) as {
+      tweetId?: unknown
+      liked?: unknown
+    }
+    const tweetIdStr = parseTweetId(rawTweetId)
     const userIP = getClientIP(request)
 
     if (!tweetIdStr) {
