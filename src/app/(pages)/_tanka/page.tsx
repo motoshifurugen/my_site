@@ -8,56 +8,13 @@ import AnimatedLine from '../../components/atoms/AnimatedLine'
 import TankaSkeleton from '../../components/atoms/TankaSkeleton'
 import TankaCard from '../../components/molecules/TankaCard'
 import PageFace from '../../components/organisms/PageFace'
-
-// キャッシュ用の型定義（保存する値の型をジェネリクスで受け取る）
-interface CacheEntry<T> {
-  data: T
-  timestamp: number
-  expiresAt: number
-}
-
-interface CacheStore {
-  [key: string]: CacheEntry<TankaResponse>
-}
-
-// グローバルキャッシュストア
-const cacheStore: CacheStore = {}
-
-// キャッシュの有効期限（5分）
-const CACHE_DURATION = 5 * 60 * 1000
-
-// キャッシュユーティリティ関数
-const getCacheKey = (page: number, limit: number) => `tanka-${page}-${limit}`
-
-const getFromCache = (key: string): TankaResponse | null => {
-  const entry = cacheStore[key]
-  if (!entry) return null
-
-  const now = Date.now()
-  if (now > entry.expiresAt) {
-    delete cacheStore[key]
-    return null
-  }
-
-  return entry.data
-}
-
-const setCache = (key: string, data: TankaResponse): void => {
-  const now = Date.now()
-  cacheStore[key] = {
-    data,
-    timestamp: now,
-    expiresAt: now + CACHE_DURATION,
-  }
-}
-
-const clearCache = (): void => {
-  Object.keys(cacheStore).forEach((key) => {
-    if (key.startsWith('tanka-')) {
-      delete cacheStore[key]
-    }
-  })
-}
+import {
+  clearCache,
+  clearExpiredCache,
+  getCacheKey,
+  getFromCache,
+  setCache,
+} from './tankaCache'
 
 const TANKA_PAGE_LIMIT = 12
 
@@ -173,14 +130,7 @@ const TankaPage: React.FC = () => {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        // ページが再び表示された時、古いキャッシュをクリア
-        const now = Date.now()
-        Object.keys(cacheStore).forEach((key) => {
-          const entry = cacheStore[key]
-          if (entry && now > entry.expiresAt) {
-            delete cacheStore[key]
-          }
-        })
+        clearExpiredCache()
       }
     }
 
