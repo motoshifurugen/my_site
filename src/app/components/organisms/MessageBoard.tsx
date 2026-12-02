@@ -26,7 +26,7 @@ const MessageBoard = () => {
               <p className="m-0 min-w-20 text-xs tabular-nums text-main-black dark:text-night-white/80">
                 {announcement.date}
               </p>
-              <p className="m-0 shrink-0">
+              <p className="m-0 shrink-0 md:w-28">
                 <span
                   className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-center text-xs font-medium leading-none ${categoryBadgeClasses[announcement.categoryKey]}`}
                 >
