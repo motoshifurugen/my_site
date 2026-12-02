@@ -48,29 +48,53 @@ function isPrivateIpv4(ip: string): boolean {
   )
 }
 
-function isPrivateIpv6(ip: string): boolean {
-  const addr = ip.toLowerCase()
+const IPV6_GROUP_COUNT = 8
 
-  // IPv4-mapped (::ffff:a.b.c.d) は埋め込み IPv4 として判定
-  const mapped = addr.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-  if (mapped) {
-    return isPrivateIpv4(mapped[1])
+// 大文字小文字・省略・埋め込み IPv4 の表記の違いは URL の正規化に任せる。
+// URL はゾーン ID を受け付けないので先に外す
+function parseIpv6Groups(ip: string): number[] | null {
+  const url = `http://[${ip.split('%')[0]}]/`
+  if (!URL.canParse(url)) return null
+
+  const [head, tail] = new URL(url).hostname
+    .slice(1, -1)
+    .split('::')
+    .map((part) =>
+      part === '' ? [] : part.split(':').map((group) => parseInt(group, 16)),
+    )
+  if (tail === undefined) return head
+
+  const omitted = IPV6_GROUP_COUNT - head.length - tail.length
+  return [...head, ...Array<number>(omitted).fill(0), ...tail]
+}
+
+function groupsToIpv4(high: number, low: number): string {
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.')
+}
+
+function isPrivateIpv6(ip: string): boolean {
+  const groups = parseIpv6Groups(ip)
+  // 正規化できない値は安全側に倒して拒否
+  if (groups === null) return true
+
+  const [first] = groups
+  const [sixth, seventh, eighth] = groups.slice(5)
+  const isFirst80BitsZero = groups.slice(0, 5).every((group) => group === 0)
+
+  // IPv4-mapped (::ffff:0:0/96) は埋め込み IPv4 として判定
+  if (isFirst80BitsZero && sixth === 0xffff) {
+    return isPrivateIpv4(groupsToIpv4(seventh, eighth))
   }
 
+  const isUnspecifiedOrLoopback =
+    isFirst80BitsZero && sixth === 0 && seventh === 0 && eighth <= 1
+
   return (
-    addr === '::' || // 未指定
-    addr === '::1' || // ループバック
-    addr.startsWith('fc') || // ユニークローカル fc00::/7
-    addr.startsWith('fd') ||
-    addr.startsWith('fe8') || // リンクローカル fe80::/10
-    addr.startsWith('fe9') ||
-    addr.startsWith('fea') ||
-    addr.startsWith('feb') ||
-    addr.startsWith('fec') || // 廃止サイトローカル fec0::/10
-    addr.startsWith('fed') ||
-    addr.startsWith('fee') ||
-    addr.startsWith('fef') ||
-    addr.startsWith('ff') // マルチキャスト ff00::/8
+    isUnspecifiedOrLoopback || // :: と ::1
+    first >> 9 === 0xfc00 >> 9 || // ユニークローカル fc00::/7
+    first >> 6 === 0xfe80 >> 6 || // リンクローカル fe80::/10
+    first >> 6 === 0xfec0 >> 6 || // 廃止サイトローカル fec0::/10
+    first >> 8 === 0xff00 >> 8 // マルチキャスト ff00::/8
   )
 }
 
