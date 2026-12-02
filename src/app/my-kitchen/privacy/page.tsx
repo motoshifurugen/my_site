@@ -37,9 +37,7 @@ export default function PrivacyPage() {
           <li>
             サブスクリプション（プレミアム機能）の提供、購入状況の確認、復元対応のため
           </li>
-          <li>
-            プレミアムの案内を改善するため（案内画面の利用状況の集計）
-          </li>
+          <li>プレミアムの案内を改善するため（案内画面の利用状況の集計）</li>
           <li>不具合対応・お問い合わせ対応のため</li>
         </ul>
 
@@ -51,8 +49,7 @@ export default function PrivacyPage() {
           を利用します。RevenueCat および Apple / Google
           は、購入状況の確認等のために必要な情報を取り扱います。RevenueCat
           の取り扱いについては同社のプライバシーポリシーもあわせてご確認ください。
-          また、1. の利用状況に関する情報は、RevenueCat
-          に記録します。
+          また、1. の利用状況に関する情報は、RevenueCat に記録します。
         </p>
         <p className="mt-2">
           RevenueCat プライバシーポリシー：
