@@ -16,20 +16,13 @@ def create_response(status_code):
     return MagicMock(status_code=status_code)
 
 
-def start_patch(testcase, target):
-    patcher = patch(target)
-    mocked = patcher.start()
-    testcase.addCleanup(patcher.stop)
-    return mocked
-
-
 class TestTankaCollectorRequestRetry(unittest.TestCase):
     """TankaCollector は最大2回試し、429 では 60 * 2**attempt 秒待つ"""
 
     def setUp(self):
         self.collector = create_collector()
-        self.get = start_patch(self, 'fetch_and_store_tanka_supabase.requests.get')
-        self.sleep = start_patch(self, 'fetch_and_store_tanka_supabase.time.sleep')
+        self.get = self.enterContext(patch('fetch_and_store_tanka_supabase.requests.get'))
+        self.sleep = self.enterContext(patch('fetch_and_store_tanka_supabase.time.sleep'))
 
     def test_returns_response_on_200(self):
         """200 なら応答をそのまま返し、待たないテスト"""
@@ -108,8 +101,8 @@ class TestHistoricalTankaCollectorRequestRetry(unittest.TestCase):
 
     def setUp(self):
         self.collector = create_historical_collector()
-        self.get = start_patch(self, 'backfill_historical_tanka.requests.get')
-        self.sleep = start_patch(self, 'backfill_historical_tanka.time.sleep')
+        self.get = self.enterContext(patch('backfill_historical_tanka.requests.get'))
+        self.sleep = self.enterContext(patch('backfill_historical_tanka.time.sleep'))
 
     def test_returns_response_on_200(self):
         """200 なら応答をそのまま返し、待たないテスト"""
