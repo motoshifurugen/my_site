@@ -12,9 +12,11 @@ const postsDirectoryPath = path.join(process.cwd(), 'src', 'posts')
 // パストラバーサル対策: slug に許可する文字（英数字・ハイフン・アンダースコアのみ）
 const VALID_SLUG = /^[a-zA-Z0-9_-]+$/
 
+const toRealSlug = (slug: string): string => slug.replace(/\.mdx$/, '')
+
 // slug が安全（パストラバーサルを含まない）かを判定
 export function isValidSlug(slug: string): boolean {
-  return VALID_SLUG.test(slug.replace(/\.mdx$/, ''))
+  return VALID_SLUG.test(toRealSlug(slug))
 }
 
 // ディレクトリが存在しない場合に作成
@@ -22,15 +24,26 @@ if (!fs.existsSync(postsDirectoryPath)) {
   fs.mkdirSync(postsDirectoryPath, { recursive: true })
 }
 
+const postFilePath = (realSlug: string): string =>
+  path.join(postsDirectoryPath, `${realSlug}.mdx`)
+
+// 不正な slug はパストラバーサルの恐れがあるので、ファイルを調べずに false を返す
+export function postExists(slug: string): boolean {
+  if (!isValidSlug(slug)) {
+    return false
+  }
+  return fs.existsSync(postFilePath(toRealSlug(slug)))
+}
+
 export async function getPostBySlug(slug: string): Promise<Post> {
-  const realSlug = slug.replace(/\.mdx$/, '')
+  const realSlug = toRealSlug(slug)
 
   // パストラバーサル対策: `../` や `/` を含む不正な slug を拒否
   if (!isValidSlug(realSlug)) {
     throw new Error(`Invalid slug: ${slug}`)
   }
 
-  const fullPath = path.join(postsDirectoryPath, `${realSlug}.mdx`)
+  const fullPath = postFilePath(realSlug)
 
   // ファイルが存在するか確認
   if (!fs.existsSync(fullPath)) {
@@ -73,7 +86,7 @@ export async function getAllPostsMeta(): Promise<PostMeta[]> {
     .filter((name) => name.endsWith('.mdx'))
 
   const metas: PostMeta[] = fileNames.map((name) => {
-    const slug = name.replace(/\.mdx$/, '')
+    const slug = toRealSlug(name)
     const { data } = matter(
       fs.readFileSync(path.join(postsDirectoryPath, name), 'utf8'),
     )
@@ -92,5 +105,5 @@ export async function getAllPostsMeta(): Promise<PostMeta[]> {
 
 export async function getAllSlugs() {
   const slugs = fs.readdirSync(postsDirectoryPath)
-  return slugs.map((slug) => slug.replace(/\.mdx$/, '')) // 拡張子を削除してスラッグに変換
+  return slugs.map(toRealSlug)
 }
