@@ -1,5 +1,5 @@
 """
-TankaCollector のテストで共有する準備
+scripts の短歌処理クラスのテストで共有する準備
 """
 
 import os
@@ -11,6 +11,8 @@ for package_name in ('requests', 'supabase', 'dotenv'):
     sys.modules[package_name] = MagicMock()
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from auto_tag_tanka import TankaTagger
+from backfill_historical_tanka import HistoricalTankaCollector
 from fetch_and_store_tanka_supabase import TankaCollector
 
 DUMMY_ENV = {
@@ -24,3 +26,13 @@ DUMMY_ENV = {
 def create_collector() -> TankaCollector:
     with patch.dict(os.environ, DUMMY_ENV):
         return TankaCollector()
+
+
+def create_historical_collector() -> HistoricalTankaCollector:
+    with patch.dict(os.environ, DUMMY_ENV):
+        return HistoricalTankaCollector()
+
+
+def create_tagger() -> TankaTagger:
+    with patch.dict(os.environ, DUMMY_ENV):
+        return TankaTagger()

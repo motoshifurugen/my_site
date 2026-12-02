@@ -5,14 +5,11 @@
 
 import unittest
 
-from collector_support import create_collector
+from collector_support import create_collector, create_historical_collector
 
 
-class TestTankaExtraction(unittest.TestCase):
-    """短歌抽出機能のテストクラス"""
-    
-    def setUp(self):
-        self.collector = create_collector()
+class TankaExtractionCases:
+    """extract_tanka を持つクラスに共通のケース。サブクラスの setUp で self.collector を用意する"""
     
     def test_extract_tanka_with_brackets(self):
         """【】がある場合の短歌抽出テスト"""
@@ -81,6 +78,16 @@ class TestTankaExtraction(unittest.TestCase):
         expected = "今日の短歌投稿です！\n\n紅葉山\n風に舞い散る\n葉の音色\n季節の移ろい\n感じる午後"
         result = self.collector.extract_tanka(text)
         self.assertEqual(result, expected)
+
+
+class TestTankaExtraction(TankaExtractionCases, unittest.TestCase):
+    def setUp(self):
+        self.collector = create_collector()
+
+
+class TestHistoricalTankaExtraction(TankaExtractionCases, unittest.TestCase):
+    def setUp(self):
+        self.collector = create_historical_collector()
 
 
 if __name__ == '__main__':

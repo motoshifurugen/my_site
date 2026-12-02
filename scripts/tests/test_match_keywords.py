@@ -5,11 +5,11 @@
 
 import unittest
 
-from collector_support import create_collector
+from collector_support import create_collector, create_tagger
 
 
 def create_entry(keyword, match_type, priority, tag_id, tag_name):
-    """_get_tag_dictionary が select する列に合わせた辞書の1件"""
+    """_get_tag_dictionary と get_tag_dictionary が select する列に合わせた辞書の1件"""
     return {
         'keyword': keyword,
         'match_type': match_type,
@@ -23,9 +23,8 @@ def create_entry(keyword, match_type, priority, tag_id, tag_name):
     }
 
 
-class TestMatchKeywords(unittest.TestCase):
-    def setUp(self):
-        self.collector = create_collector()
+class MatchKeywordsCases:
+    """タグ判定を持つクラスに共通のケース。サブクラスの setUp で self.match_keywords(tanka_text, dictionary) を用意する"""
 
     def assert_matches(self, actual, expected):
         self.assertEqual(
@@ -41,7 +40,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('桜', 'exact', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 1.1)])
@@ -52,7 +51,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('桜', 'lemma', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 0.88)])
@@ -63,7 +62,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('咲.', 'regex', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 0.99)])
@@ -74,7 +73,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('(花', 'regex', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('(花咲く', dictionary)
+        result = self.match_keywords('(花咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 0.77)])
@@ -85,7 +84,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('^咲', 'regex', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('桜^咲く', dictionary)
+        result = self.match_keywords('桜^咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 0.33)])
@@ -96,7 +95,7 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('桜', 'unknown', 100, 1, '春')]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [])
@@ -111,7 +110,7 @@ class TestMatchKeywords(unittest.TestCase):
         ]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(2, 1.0), (3, 0.9), (1, 0.8)])
@@ -126,7 +125,7 @@ class TestMatchKeywords(unittest.TestCase):
         ]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(3, 0.5), (2, 0.4), (1, 0.3)])
@@ -142,7 +141,7 @@ class TestMatchKeywords(unittest.TestCase):
         ]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(1, 1.1)])
@@ -158,7 +157,7 @@ class TestMatchKeywords(unittest.TestCase):
         ]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assert_matches(result, [(3, 0.5), (2, 0.4)])
@@ -169,10 +168,20 @@ class TestMatchKeywords(unittest.TestCase):
         dictionary = [create_entry('海', 'exact', 100, 1, '夏')]
 
         # When
-        result = self.collector._match_keywords('桜咲く', dictionary)
+        result = self.match_keywords('桜咲く', dictionary)
 
         # Then
         self.assertEqual(result, [])
+
+
+class TestMatchKeywords(MatchKeywordsCases, unittest.TestCase):
+    def setUp(self):
+        self.match_keywords = create_collector()._match_keywords
+
+
+class TestTaggerMatchKeywords(MatchKeywordsCases, unittest.TestCase):
+    def setUp(self):
+        self.match_keywords = create_tagger().match_keywords
 
 
 if __name__ == '__main__':
