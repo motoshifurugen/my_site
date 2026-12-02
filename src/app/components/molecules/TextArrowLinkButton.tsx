@@ -26,8 +26,8 @@ const TextArrowLinkButton: React.FC<TextArrowLinkButtonProps> = ({
       <span
         aria-hidden="true"
         className="
-          relative ml-5 size-8
-          max-h-[32px] max-w-[32px]
+          relative ml-5 flex size-8 shrink-0
+          items-center justify-center
           rounded-full border
           border-main-black border-opacity-20
           align-middle text-xs text-main-black
