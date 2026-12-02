@@ -1,5 +1,6 @@
 // getPostData.tsx の公開関数（getAllPostsMeta / getAllPosts / isValidSlug / getPostBySlug /
-// parseDateMs / getAllSlugs）の振る舞い契約を検証する単体テスト（Issue #157, #347）。
+// postExists / parseDateMs / getAllSlugs）の振る舞い契約を検証する単体テスト
+// （Issue #157, #347, #412）。
 //
 // 本リポジトリには JS テストランナー（jest/vitest 等）が未導入で、SoT は新規テスト基盤の
 // 立ち上げを不要としている。そのため Node v20 組み込みの `node:test` と、既存 devDependency の
@@ -193,6 +194,12 @@ describe('getPostData の slug 検査と記事読み込み', () => {
     if (fs.existsSync(BUILD_PATH)) fs.rmSync(BUILD_PATH)
   })
 
+  const firstPostFile = () =>
+    fs
+      .readdirSync(POSTS_DIR)
+      .filter((name) => name.endsWith('.mdx'))
+      .sort()[0]
+
   describe('isValidSlug()', () => {
     it('英数字・ハイフン・アンダースコアだけの slug で true を返す', () => {
       // Given: 許可された文字だけの slug
@@ -223,12 +230,6 @@ describe('getPostData の slug 検査と記事読み込み', () => {
   })
 
   describe('getPostBySlug()', () => {
-    const firstPostFile = () =>
-      fs
-        .readdirSync(POSTS_DIR)
-        .filter((name) => name.endsWith('.mdx'))
-        .sort()[0]
-
     it('src/posts にある記事の slug で slug/title/date/tags/content を返す', async () => {
       // Given: src/posts に実在する記事
       const fileName = firstPostFile()
@@ -271,6 +272,61 @@ describe('getPostData の slug 検査と記事読み込み', () => {
       // When: getPostBySlug に渡す
       // Then: File not found で reject される
       await assert.rejects(() => mod.getPostBySlug(slug), /File not found/)
+    })
+  })
+
+  describe('postExists()', () => {
+    it('src/posts にある記事の slug で true を返す', () => {
+      // Given: src/posts に実在する記事の、拡張子なしの slug
+      const slug = firstPostFile().replace(/\.mdx$/, '')
+      // When: postExists に渡す
+      const exists = mod.postExists(slug)
+      // Then: true
+      assert.equal(exists, true)
+    })
+
+    it('src/posts にある記事の .mdx を付けた slug で true を返す', () => {
+      // Given: src/posts に実在する記事のファイル名（.mdx 付き）
+      const fileName = firstPostFile()
+      // When: postExists に渡す
+      const exists = mod.postExists(fileName)
+      // Then: true
+      assert.equal(exists, true)
+    })
+
+    it('形は正しいが存在しない slug で false を返す', () => {
+      // Given: 許可された文字だけで、src/posts に対応ファイルが無い slug
+      const slug = 'no_such_post_issue_412'
+      assert.equal(fs.existsSync(path.join(POSTS_DIR, `${slug}.mdx`)), false)
+      // When: postExists に渡す
+      const exists = mod.postExists(slug)
+      // Then: false
+      assert.equal(exists, false)
+    })
+
+    it('不正な slug では、ファイルを調べずに false を返す', (t) => {
+      // Given: どのパスを調べても「ある」と返る状態
+      const existsSync = t.mock.method(fs, 'existsSync', () => true)
+      // When: パストラバーサルを含む slug を渡す
+      const exists = mod.postExists('../secret')
+      // Then: false で、existsSync は呼ばれない
+      assert.equal(exists, false)
+      assert.equal(existsSync.mock.callCount(), 0)
+    })
+
+    // getAllSlugs の slug は generateStaticParams を通って postExists に届く。
+    // 一覧側と postExists で .mdx の外し方がずれると、一覧にある記事が 404 になる。
+    it('getAllSlugs と getAllPostsMeta が返すどの slug にも true を返す', async () => {
+      // Given: 一覧側の関数が返す slug
+      const slugs = [
+        ...(await mod.getAllSlugs()),
+        ...(await mod.getAllPostsMeta()).map((meta) => meta.slug),
+      ]
+      assert.ok(slugs.length > 0)
+      // When/Then: どれを postExists に渡しても true
+      for (const slug of slugs) {
+        assert.equal(mod.postExists(slug), true, slug)
+      }
     })
   })
 

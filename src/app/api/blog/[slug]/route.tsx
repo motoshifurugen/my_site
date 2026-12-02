@@ -2,6 +2,7 @@ import {
   getAllSlugs,
   getPostBySlug,
   isValidSlug,
+  postExists,
 } from '@/app/api/utils/getPostData'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -17,11 +18,12 @@ const GET = async (
   }
 
   try {
-    const blogArticle = await getPostBySlug(slug)
-
-    if (!blogArticle) {
+    // getPostBySlug は記事が無いと例外を投げ、catch で 500 になってしまうので先に確かめる
+    if (!postExists(slug)) {
       return new NextResponse(null, { status: 404 })
     }
+
+    const blogArticle = await getPostBySlug(slug)
 
     return new NextResponse(JSON.stringify(blogArticle), { status: 200 })
   } catch (error) {

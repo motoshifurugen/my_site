@@ -1,7 +1,8 @@
-// Issue #348: api/blog/[slug]/route.tsx の応答を、ハンドラを呼んで固定する単体テスト。
+// Issue #348, #412: api/blog/[slug]/route.tsx の応答を、ハンドラを呼んで固定する単体テスト。
 //
 // route は GET で slug を isValidSlug で確かめ、不正なら 404 を返してパストラバーサルを防ぐ。
-// 正しい slug なら getPostBySlug の記事を 200 で返し、空の値なら 404 を返す。
+// 正しい slug でも postExists が false なら、getPostBySlug を呼ばずに 404 を返す。
+// 記事があれば getPostBySlug の記事を 200 で返し、例外なら 500 を返す。
 // route.params.test.ts はソースを文字列として読む検査なので、ここではハンドラを呼んで確かめる。
 //
 // tags/route.test.mjs と同じく route.tsx を typescript で JS へ変換し、
@@ -11,7 +12,7 @@
 // モックを試すだけになるため。
 // .ts で書くと Pages のビルド（route.tsx を消してから next build）が落ちるので .mjs にする。
 //
-// 存在しない slug の応答（今は getPostBySlug が throw して 500）はここでは固定しない。
+// postExists の判定そのものは utils/getPostData.test.mjs で確かめる。
 //
 // 実行: `node --import tsx --test "src/app/api/blog/[slug]/route.test.mjs"`
 
@@ -52,9 +53,16 @@ const toRel = (target) =>
 const GETPOSTDATA_MOCK_CODE = `
 export { isValidSlug } from '${toRel(GETPOSTDATA_BUILD)}'
 
+export function postExists(slug) {
+  const fx = globalThis.__BLOG_SLUG_TEST_FIXTURE__
+  fx.calls.postExists.push([slug])
+  return fx.exists
+}
+
 export async function getPostBySlug(slug) {
   const fx = globalThis.__BLOG_SLUG_TEST_FIXTURE__
   fx.calls.getPostBySlug.push([slug])
+  if (fx.postError) throw fx.postError
   return fx.post
 }
 
@@ -91,15 +99,17 @@ const loadModule = async () => {
 
 const setFixture = (overrides) => {
   globalThis.__BLOG_SLUG_TEST_FIXTURE__ = {
+    exists: true,
     post: null,
+    postError: null,
     slugs: [],
-    calls: { getPostBySlug: [] },
+    calls: { postExists: [], getPostBySlug: [] },
     ...overrides,
   }
   return globalThis.__BLOG_SLUG_TEST_FIXTURE__
 }
 
-describe('api/blog/[slug]/route.tsx（Issue #348: GET と generateStaticParams の応答の固定）', () => {
+describe('api/blog/[slug]/route.tsx（Issue #348, #412: GET と generateStaticParams の応答の固定）', () => {
   let GET
   let generateStaticParams
 
@@ -153,26 +163,45 @@ describe('api/blog/[slug]/route.tsx（Issue #348: GET と generateStaticParams �
     // When: 正しい slug で GET を呼ぶ
     const response = await callGet('hello')
 
-    // Then: status 200・応答の JSON は記事と同じ・getPostBySlug は slug を受け取る
+    // Then: status 200・応答の JSON は記事と同じ・postExists と getPostBySlug は slug を受け取る
     assert.equal(response.status, 200)
     assert.deepEqual(await response.json(), post)
+    assert.deepEqual(fixture.calls.postExists, [['hello']])
     assert.deepEqual(fixture.calls.getPostBySlug, [['hello']])
   })
 
-  for (const empty of [null, undefined]) {
-    it(`getPostBySlug が空の値（${empty}）を返すと 404 を返す`, async () => {
-      // Given: getPostBySlug が空の値を返す
-      const fixture = setFixture({ post: empty })
-
-      // When: 正しい slug で GET を呼ぶ
-      const response = await callGet('hello')
-
-      // Then: status 404・本文なし・getPostBySlug は 1 回呼ばれる
-      assert.equal(response.status, 404)
-      assert.equal(response.body, null)
-      assert.deepEqual(fixture.calls.getPostBySlug, [['hello']])
+  it('存在しない slug では 404 を返し、getPostBySlug を呼ばない', async () => {
+    // Given: getPostBySlug は記事を返せるが、postExists は false を返す
+    const fixture = setFixture({
+      exists: false,
+      post: { slug: 'no_such_post', title: 'x' },
     })
-  }
+
+    // When: 形は正しいが存在しない slug で GET を呼ぶ
+    const response = await callGet('no_such_post')
+
+    // Then: status 404・本文なし・postExists だけが slug を受け取る
+    assert.equal(response.status, 404)
+    assert.equal(response.body, null)
+    assert.deepEqual(fixture.calls.postExists, [['no_such_post']])
+    assert.deepEqual(fixture.calls.getPostBySlug, [])
+  })
+
+  it('記事はあるが getPostBySlug が例外を投げると 500 を返す', async () => {
+    // Given: postExists は true を返すが、記事の読み込みは失敗する
+    const fixture = setFixture({
+      exists: true,
+      postError: new Error('read failed'),
+    })
+
+    // When: 正しい slug で GET を呼ぶ
+    const response = await callGet('hello')
+
+    // Then: status 500・本文なし・getPostBySlug は 1 回呼ばれる
+    assert.equal(response.status, 500)
+    assert.equal(response.body, null)
+    assert.deepEqual(fixture.calls.getPostBySlug, [['hello']])
+  })
 
   it('generateStaticParams は getAllSlugs の slug を { slug } の配列にして返す', async () => {
     // Given: getAllSlugs が slug 2 件を返す
