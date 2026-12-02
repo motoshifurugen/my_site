@@ -22,6 +22,9 @@ export default function PrivacyPage() {
           <li>
             課金に関する情報：サブスクリプションの購入状況、レシート/取引識別子等（Apple/Googleおよび課金基盤を通じて取得されます。クレジットカード番号等は本アプリが取得しません）
           </li>
+          <li>
+            利用状況に関する情報：プレミアムの案内画面を開いた回数、最初と最後に開いた日時、どの画面から開いたか（図鑑・検索・設定など）。氏名、メールアドレス、端末の識別子は含みません
+          </li>
         </ul>
 
         <h2 className="mb-2 mt-6 text-xl font-semibold">2. 利用目的</h2>
@@ -34,6 +37,9 @@ export default function PrivacyPage() {
           <li>
             サブスクリプション（プレミアム機能）の提供、購入状況の確認、復元対応のため
           </li>
+          <li>
+            プレミアムの案内を改善するため（案内画面の利用状況の集計）
+          </li>
           <li>不具合対応・お問い合わせ対応のため</li>
         </ul>
 
@@ -45,6 +51,8 @@ export default function PrivacyPage() {
           を利用します。RevenueCat および Apple / Google
           は、購入状況の確認等のために必要な情報を取り扱います。RevenueCat
           の取り扱いについては同社のプライバシーポリシーもあわせてご確認ください。
+          また、1. の利用状況に関する情報は、RevenueCat
+          に記録します。
         </p>
         <p className="mt-2">
           RevenueCat プライバシーポリシー：
@@ -63,7 +71,7 @@ export default function PrivacyPage() {
           当方は、法令に基づく場合を除き、ユーザー情報を第三者に提供しません。
         </p>
         <p className="mt-2">
-          ただし、前項の外部サービス（RevenueCat、Apple/Google）に対しては、課金機能の提供に必要な範囲で情報が共有されます。
+          ただし、前項の外部サービス（RevenueCat、Apple/Google）に対しては、課金機能の提供とプレミアムの案内の改善に必要な範囲で情報が共有されます。
         </p>
 
         <h2 className="mb-2 mt-6 text-xl font-semibold">5. 保存期間</h2>
@@ -71,7 +79,7 @@ export default function PrivacyPage() {
           ユーザーが本アプリに入力した記録は、原則としてユーザーの端末内（またはユーザーが利用するバックアップ等）に保存されます。
         </p>
         <p className="mt-2">
-          課金に関する情報は、Apple/GoogleおよびRevenueCat側でも必要な期間保存される場合があります。
+          課金に関する情報と利用状況に関する情報は、Apple/GoogleおよびRevenueCat側でも必要な期間保存される場合があります。
         </p>
 
         <h2 className="mb-2 mt-6 text-xl font-semibold">
@@ -98,6 +106,8 @@ export default function PrivacyPage() {
         <h2 className="mb-2 mt-6 text-xl font-semibold">9. お問い合わせ</h2>
         <p>本ポリシーに関するお問い合わせは、以下までご連絡ください。</p>
         <p className="mt-2">連絡先：my-kitchen-support@furugen-island.com</p>
+
+        <p className="mt-6 text-sm">最終改定日：2026年12月2日</p>
       </section>
     </main>
   )
