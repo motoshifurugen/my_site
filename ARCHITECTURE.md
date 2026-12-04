@@ -613,9 +613,13 @@ animation: {
   "build": "prettier --write \"src/**/*.{ts,tsx}\" && next build",
   "start": "next start",
   "start:api": "next dev -p 3001",
-  "test": "node --import tsx --test $(find src -name '*.test.ts')",
+  "test": "node --import tsx --test $(find src \\( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.test.mjs' \\))",
   "lint": "run-p -l -c --aggregate-output lint:*",
+  "lint:eslint": "eslint . --max-warnings 0",
+  "lint:prettier": "prettier --check .",
   "fix": "run-s fix:prettier fix:eslint",
+  "fix:eslint": "npm run lint:eslint -- --fix",
+  "fix:prettier": "npm run lint:prettier -- --write",
   "deploy": "npm run build && touch out/.nojekyll && git add -f out && git commit -m 'Deploy to GitHub Pages' && git push origin `git subtree split --prefix out master`:gh-pages --force"
 }
 ```
