@@ -109,16 +109,18 @@ python fetch_and_store_tanka_supabase.py
 
 ## テスト実行
 
+`scripts/tests/` のテストを全件実行します。
+
 ```bash
 cd scripts
-python -m pytest tests/test_extract.py -v
+python3 -m unittest discover -s tests
 ```
 
-または
+1ファイルだけ実行する場合は `-p` でファイル名を指定します。
 
 ```bash
-cd scripts/tests
-python test_extract.py
+cd scripts
+python3 -m unittest discover -s tests -p test_extract.py -v
 ```
 
 ## 実行頻度の推奨設定
@@ -187,8 +189,8 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 # 依存関係のインストール
 pip install -r requirements.txt
 
-# テスト実行
-python tests/test_extract.py
+# テスト実行（全件）
+python3 -m unittest discover -s tests
 
 # スクリプト実行
 python fetch_and_store_tanka_supabase.py
