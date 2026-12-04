@@ -385,9 +385,12 @@ Game Components:
 
 ### Blog API
 
-**Endpoint**: `GET /api/blog/[slug]`
+**Endpoints**:
 
-**Response**:
+- `GET /api/blog` - List posts returned by `getAllPosts`. Takes no query parameters
+- `GET /api/blog/[slug]` - Get one post
+
+**Response** of `GET /api/blog/[slug]`:
 
 ```typescript
 {
@@ -405,6 +408,7 @@ Game Components:
 
 - `GET /api/likes?articleId={id}` - Get like count
 - `POST /api/likes` - Increment like count
+- `GET /api/likes/bulk?articleIds={id1},{id2},...` - Get like counts for several articles at once. Returns `{ likes: { [articleId]: number } }`. Gets 400 with `{ error }` when `articleIds` is missing or empty, holds more than 100 IDs, or holds an ID that does not match `[A-Za-z0-9_-]{1,100}` (`src/app/api/likes/articleIdValidation.ts`)
 
 **Storage**: GitHub Issues (title: `likes-{articleId}`)
 
@@ -413,9 +417,25 @@ Game Components:
 **Endpoints**:
 
 - `GET /api/tanka` - List poems (with pagination)
-- `POST /api/tanka` - Create poem
 - `GET /api/tanka-likes` - Get like status
 - `POST /api/tanka-likes` - Toggle like
+
+### High Score API (GitHub Issues)
+
+**Endpoints**:
+
+- `GET /api/highscore` - Get the game high score
+- `POST /api/highscore` - Body `{ score }`. Saves `score` only when it beats the current high score, and returns `{ highScore, updated }`
+  - 400 with `{ error }` when the body is not JSON, or `score` is not an integer from 0 to 100,000 (`src/app/api/highscore/scoreValidation.ts`)
+  - 429 with `{ error }` when the client IP exceeds the rate limit. The high score is not written
+
+**Storage**: GitHub Issue with title `highscore-game` and label `highscore`
+
+### Open Graph API
+
+**Endpoint**: `GET /api/og-fetch?url={url}`
+
+Returns the Open Graph data of `url`. Gets 400 with `{ error }` when `url` is missing or cannot be parsed, is not `http`/`https`, has a hostname that does not resolve, or resolves to a private address (`src/app/api/utils/validatePublicUrl.ts`). Gets 500 when fetching the page fails.
 
 ### Tags API
 
