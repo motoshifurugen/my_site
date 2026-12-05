@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import dns from 'node:dns'
 import http from 'node:http'
 import { test } from 'node:test'
 import { fetch } from 'undici'
@@ -155,6 +156,78 @@ test('assertPublicUrl: IP リテラルのプライベート宛先を拒否', asy
     UnsafeUrlError,
   )
   await assert.rejects(() => assertPublicUrl('http://[::1]/'), UnsafeUrlError)
+})
+
+test('assertPublicUrl: URL として解釈できない文字列を拒否', async () => {
+  await assert.rejects(() => assertPublicUrl('not a url'), {
+    name: 'UnsafeUrlError',
+    message: 'Invalid URL',
+  })
+})
+
+test('assertPublicUrl: パブリックな IP リテラルは名前解決せずに URL を返す', async (t) => {
+  const lookup = t.mock.method(dns.promises, 'lookup', async () => {
+    throw new Error('lookup should not be called')
+  })
+
+  const url = await assertPublicUrl('https://93.184.216.34/path')
+
+  assert.ok(url instanceof URL)
+  assert.equal(url.href, 'https://93.184.216.34/path')
+  assert.equal(lookup.mock.callCount(), 0)
+})
+
+test('assertPublicUrl: 名前解決が失敗したホストを拒否', async (t) => {
+  const lookup = t.mock.method(dns.promises, 'lookup', async () => {
+    throw new Error('getaddrinfo ENOTFOUND example.com')
+  })
+
+  await assert.rejects(() => assertPublicUrl('https://example.com/'), {
+    name: 'UnsafeUrlError',
+    message: 'Failed to resolve hostname',
+  })
+  assert.equal(lookup.mock.callCount(), 1)
+})
+
+test('assertPublicUrl: 名前解決の結果が空のホストを拒否', async (t) => {
+  const lookup = t.mock.method(dns.promises, 'lookup', async () => [])
+
+  await assert.rejects(() => assertPublicUrl('https://example.com/'), {
+    name: 'UnsafeUrlError',
+    message: 'Failed to resolve hostname',
+  })
+  assert.equal(lookup.mock.callCount(), 1)
+})
+
+test('assertPublicUrl: 解決先にプライベートなアドレスを含むホストを拒否', async (t) => {
+  // 先頭だけを調べる実装を見逃さないため、プライベートなアドレスを後ろに置く
+  const lookup = t.mock.method(dns.promises, 'lookup', async () => [
+    { address: '93.184.216.34', family: 4 },
+    { address: '10.0.0.1', family: 4 },
+  ])
+
+  await assert.rejects(() => assertPublicUrl('https://example.com/'), {
+    name: 'UnsafeUrlError',
+    message: 'URL resolves to a private address',
+  })
+  assert.equal(lookup.mock.callCount(), 1)
+})
+
+test('assertPublicUrl: 解決先がすべてパブリックなら URL を返す', async (t) => {
+  const lookup = t.mock.method(dns.promises, 'lookup', async () => [
+    { address: '93.184.216.34', family: 4 },
+    { address: '2606:4700:4700::1111', family: 6 },
+  ])
+
+  const url = await assertPublicUrl('https://example.com/path')
+
+  assert.ok(url instanceof URL)
+  assert.equal(url.href, 'https://example.com/path')
+  assert.equal(lookup.mock.callCount(), 1)
+  assert.deepEqual(lookup.mock.calls[0].arguments, [
+    'example.com',
+    { all: true },
+  ])
 })
 
 test('safe dispatcher: IP リテラルのループバック宛先を接続時にブロック（リダイレクト先対策）', async () => {
