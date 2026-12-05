@@ -21,11 +21,22 @@ pip install -r requirements.txt
 
 ### 2. データベースのセットアップ
 
-Supabaseのダッシュボードで以下のSQLを実行してください：
+Supabaseの SQL Editor で、`scripts/migrations/` のSQLを番号順に実行してください。
 
-```sql
--- migrations/001_init.sql の内容を実行
-```
+| ファイル                  | 役割                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `001_init.sql`            | `tanka` と `metadata` を作り、`since_id` の初期値を入れる                                                                                          |
+| `002_tanka_tagging.sql`   | `tags`、`tag_dictionary`、`tanka_tags`、`tanka_embeddings` を作る。1首につけるタグを3つまでに制限するトリガーも作る                                |
+| `003_seed_tags.sql`       | 季語・感情・テーマ・場所のタグと、`tag_dictionary` のキーワードを入れる                                                                            |
+| `004_add_new_tags.sql`    | テーマタグ（発言、学校、夜、日常、死、色、酒）とそのキーワードを足す                                                                               |
+| `005_adjust_tags.sql`     | 「死」タグを消し、「自然」タグのキーワードの優先度を上げる                                                                                         |
+| `006_tanka_likes.sql`     | `tanka_likes`、いいね数のビュー `tanka_like_counts`、いいねの状態確認・追加・削除の関数を作る                                                      |
+| `007_api_rate_limits.sql` | likes/highscore API のレート制限用に `api_rate_limits` と判定関数 `check_api_rate_limit` を作る                                                    |
+| `008_enable_rls.sql`      | 全テーブルで Row Level Security を有効にし、anon と authenticated の読み取りを `tanka`、`tags` と、いいね数のビュー `tanka_like_counts` だけに絞る |
+
+`008_enable_rls.sql` を本番に流すには CEO の承認が要ります。適用と戻し方の手順は [ARCHITECTURE.md の「Applying 008_enable_rls.sql and rolling it back」](../ARCHITECTURE.md#applying-008_enable_rlssql-and-rolling-it-back)にあります。
+
+`fetch_and_store_tanka_supabase.py` は起動時に、002 で作る `tag_dictionary` を読みます。
 
 ### 3. GitHub Secrets の設定
 
@@ -107,6 +118,46 @@ EOF
 python fetch_and_store_tanka_supabase.py
 ```
 
+### 短歌の自動タグ付け（auto_tag_tanka.py）
+
+`tag_dictionary` のキーワードで短歌にタグをつけ、`tanka_tags` に保存します。環境変数は `SUPABASE_URL` と `SUPABASE_SERVICE_ROLE_KEY` を使います。
+
+| 引数      | 既定値     | 説明                                                                                 |
+| --------- | ---------- | ------------------------------------------------------------------------------------ |
+| `--mode`  | `untagged` | `untagged` はタグのない短歌だけを処理する。`retag` は `tanka` の短歌のタグをつけ直す |
+| `--limit` | なし       | 処理する件数の上限。指定しなければ全件を処理する                                     |
+
+```bash
+cd scripts
+
+# タグのない短歌を全件処理
+python auto_tag_tanka.py
+
+# 既存の短歌を50件だけ処理し直す
+python auto_tag_tanka.py --mode retag --limit 50
+```
+
+### 過去の短歌の収集（backfill_historical_tanka.py）
+
+過去の短歌ツイートを遡って取得し、`tanka` に upsert します。`metadata` の `since_id` は更新しないので、定期実行には影響しません。環境変数は `fetch_and_store_tanka_supabase.py` と同じ4つを使います。
+
+| 引数            | 既定値 | 説明                                                                 |
+| --------------- | ------ | -------------------------------------------------------------------- |
+| `--until-id`    | なし   | このツイートIDより古いツイートを取得する。指定しなければ最新から遡る |
+| `--max-batches` | `10`   | 取得するバッチ数の上限                                               |
+
+```bash
+cd scripts
+
+# 最新から遡って最大10バッチ取得
+python backfill_historical_tanka.py
+
+# 指定したIDより古いツイートを1バッチだけ取得
+python backfill_historical_tanka.py --until-id 1234567890123456789 --max-batches 1
+```
+
+ツイートを取得できたときは、最後に次に渡す `--until-id` の値と、次の実行まで15分以上空けるよう勧めるメッセージをログに出します。
+
 ## テスト実行
 
 `scripts/tests/` のテストを全件実行します。
@@ -159,6 +210,21 @@ schedule:
 | key        | VARCHAR(255) (PK)        | メタデータのキー |
 | value      | TEXT                     | メタデータの値   |
 | updated_at | TIMESTAMP WITH TIME ZONE | 更新日時         |
+
+`tanka` と `metadata` は `001_init.sql` で作ります。
+
+### その他のテーブル
+
+列の定義は、作るマイグレーションを見てください。
+
+| テーブル名         | 内容                                                                                    | 作るマイグレーション      |
+| ------------------ | --------------------------------------------------------------------------------------- | ------------------------- |
+| `tags`             | タグのマスター                                                                          | `002_tanka_tagging.sql`   |
+| `tag_dictionary`   | キーワードとタグの対応                                                                  | `002_tanka_tagging.sql`   |
+| `tanka_tags`       | 短歌とタグの多対多の関係                                                                | `002_tanka_tagging.sql`   |
+| `tanka_embeddings` | 短歌の埋め込みベクトル。pgvector が使えれば `vector(1536)`、使えなければ `float[]` の列 | `002_tanka_tagging.sql`   |
+| `tanka_likes`      | 短歌へのいいね。同じIPは1首に1回まで                                                    | `006_tanka_likes.sql`     |
+| `api_rate_limits`  | API への書込みを IP とエンドポイントごとに記録する                                      | `007_api_rate_limits.sql` |
 
 ## トラブルシューティング
 
