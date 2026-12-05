@@ -6,6 +6,8 @@
 // stepCompleted は先頭の移動を 1 つ取り出して位置を 1 動かし、スコアを着いた行の最大値にする。
 // currentRow が rows.length - 10 に着くと、マップの行が 20 増える。
 // reset は位置と待ち行列を戻す。ref が null でも例外を投げない。
+// setRef は渡した Object3D を state.ref に入れる。ref があるとき、reset は
+// position.x、position.y、子の rotation.z を 0 に戻し、position.z は変えない。
 // マップは useMapStore.setState で差し替え、乱数で作った初期の行に頼らない。
 //
 // 実行: `npm test`（node --import tsx --test）。
@@ -15,8 +17,9 @@ import useGameStore from '@/app/components/game/stores/game'
 import useMapStore from '@/app/components/game/stores/map'
 import type { Row } from '@/types/game-objects'
 import assert from 'node:assert/strict'
-import { beforeEach, test } from 'node:test'
-import { queueMove, reset, state, stepCompleted } from './player'
+import { afterEach, beforeEach, test } from 'node:test'
+import * as THREE from 'three'
+import { queueMove, reset, setRef, state, stepCompleted } from './player'
 
 // 10 行だと currentRow 0 のまま左右に動くだけで addRows が呼ばれるので、20 行にする。
 const initialRowCount = 20
@@ -40,10 +43,25 @@ const setRows = (rows: Row[]) => useMapStore.setState({ rows })
 const carRows = (count: number): Row[] =>
   Array.from({ length: count }, () => carRow)
 
+const refPositionZ = 7
+
+// reset は children[0] を触るので、子を 1 つ持たせる。
+const createPlayerRef = () => {
+  const ref = new THREE.Object3D()
+  ref.add(new THREE.Object3D())
+  ref.position.set(3, 5, refPositionZ)
+  ref.children[0].rotation.z = 0.5
+  return ref
+}
+
 beforeEach(() => {
   reset()
   useGameStore.setState({ status: 'running', score: 0 })
   setRows(carRows(initialRowCount))
+})
+
+afterEach(() => {
+  state.ref = null
 })
 
 test('queueMove は行ける移動を movesQueue に積む', () => {
@@ -273,4 +291,35 @@ test('state.ref が null でも、reset は例外を投げない', () => {
   state.ref = null
   // When / Then: reset を呼んでも例外を投げない
   assert.doesNotThrow(() => reset())
+})
+
+test('setRef は渡した Object3D を state.ref に入れる', () => {
+  // Given: Object3D がある
+  const ref = new THREE.Object3D()
+  // When: setRef に渡す
+  setRef(ref)
+  // Then: state.ref は渡したものと同じオブジェクト
+  assert.equal(state.ref, ref)
+})
+
+test('ref があるとき、reset は position.x、position.y、子の rotation.z を 0 に戻す', () => {
+  // Given: position と子の rotation.z が 0 以外の ref を設定してある
+  const ref = createPlayerRef()
+  setRef(ref)
+  // When: reset を呼ぶ
+  reset()
+  // Then: 3 つとも 0
+  assert.equal(ref.position.x, 0)
+  assert.equal(ref.position.y, 0)
+  assert.equal(ref.children[0].rotation.z, 0)
+})
+
+test('ref があるとき、reset は position.z を変えない', () => {
+  // Given: position と子の rotation.z が 0 以外の ref を設定してある
+  const ref = createPlayerRef()
+  setRef(ref)
+  // When: reset を呼ぶ
+  reset()
+  // Then: position.z は元の値のまま
+  assert.equal(ref.position.z, refPositionZ)
 })
