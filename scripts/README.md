@@ -28,8 +28,8 @@ Supabaseの SQL Editor で、`scripts/migrations/` のSQLを番号順に実行�
 | `001_init.sql`            | `tanka` と `metadata` を作り、`since_id` の初期値を入れる                                                                                          |
 | `002_tanka_tagging.sql`   | `tags`、`tag_dictionary`、`tanka_tags`、`tanka_embeddings` を作る。1首につけるタグを3つまでに制限するトリガーも作る                                |
 | `003_seed_tags.sql`       | 季語・感情・テーマ・場所のタグと、`tag_dictionary` のキーワードを入れる                                                                            |
-| `004_add_new_tags.sql`    | テーマタグ（発言、学校、夜、日常、死、色、酒）とそのキーワードを足す                                                                               |
-| `005_adjust_tags.sql`     | 「死」タグを消し、「自然」タグのキーワードの優先度を上げる                                                                                         |
+| `004_add_new_tags.sql`    | テーマタグ（発言、学校、夜、日常、死、色、酒）とそのキーワードを足す。「恋」タグにもキーワードを足す                                               |
+| `005_adjust_tags.sql`     | 「死」タグを消し、「自然」タグのキーワードを足して優先度を上げる                                                                                   |
 | `006_tanka_likes.sql`     | `tanka_likes`、いいね数のビュー `tanka_like_counts`、いいねの状態確認・追加・削除の関数を作る                                                      |
 | `007_api_rate_limits.sql` | likes/highscore API のレート制限用に `api_rate_limits` と判定関数 `check_api_rate_limit` を作る                                                    |
 | `008_enable_rls.sql`      | 全テーブルで Row Level Security を有効にし、anon と authenticated の読み取りを `tanka`、`tags` と、いいね数のビュー `tanka_like_counts` だけに絞る |
