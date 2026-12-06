@@ -235,15 +235,42 @@ tags: ['tag1', 'tag2']
 **Architecture**:
 
 ```
-Game Components:
-├── Game.tsx         # Main game container
-├── Player.tsx       # Player character (3D)
-├── Rows.tsx         # Game rows (forest, road)
-├── Row.tsx          # Individual row
+src/app/(pages)/game/
+├── page.tsx         # Game page: Scene (Player, Map), Score, Controls, Result
+└── Game.css
+
+src/app/components/game/
+├── Scene.tsx             # Orthographic 3D canvas
+├── Player.tsx            # Player character (3D), carries the light
+├── DirectionalLight.tsx  # Shadow-casting light
+├── Map.tsx               # Starting grass rows and generated rows
+├── Row.tsx               # One row: forest, car lane, or truck lane
+├── Forest.tsx            # Forest row (Grass + Tree)
+├── CarLane.tsx           # Car row (Road + Car)
+├── TruckLane.tsx         # Truck row (Road + Truck)
+├── Grass.tsx             # Grass row tile
+├── Road.tsx              # Road row tile
+├── Tree.tsx              # Tree
+├── Car.tsx               # Car
+├── Truck.tsx             # Truck
+├── Wheel.tsx             # Vehicle wheel
+├── Score.tsx             # Score display
+├── Score.css
+├── Controls.tsx          # Direction buttons; registers arrow-key input (useEventListeners)
+├── Controls.css
+├── Result.tsx            # Game-over panel with high score
+├── Result.css
+├── const.ts              # Tile size and tile index range
+├── metadata.ts           # Sample row data (not imported)
+├── hooks/                # Keyboard input, animation, hit detection
+├── utilities/            # Row generation, position/rotation math, key mapping, high-score fetch
 └── stores/
-    ├── game.ts      # Game state (Zustand)
-    └── player.ts    # Player state
+    ├── game.ts           # Game status and score (Zustand)
+    ├── map.ts            # Row data (Zustand)
+    └── player.ts         # Player position and move queue
 ```
+
+Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 
 **Features**:
 
@@ -255,13 +282,13 @@ Game Components:
 
 ### 3. Tanka Poetry
 
-**Location**: `src/app/(pages)/tanka/`, `src/app/api/tanka/`
+**Location**: `src/app/(pages)/_tanka/`, `src/app/api/tanka/`
 
 **Backend**: Supabase
 
 **Features**:
 
-- CRUD operations
+- Read-only poem list (`GET /api/tanka`); likes are read with `GET /api/tanka-likes` and set or removed with `POST /api/tanka-likes`
 - Tag filtering
 - Like system (per user)
 - Pagination
