@@ -805,10 +805,9 @@ The custom domain (`furugen-island.com`) is configured outside this repository (
 ## Performance Optimizations
 
 1. **Static Generation**: Blog posts use `generateStaticParams()`
-2. **Image Optimization**: Next.js Image component
+2. **Images**: The site uses the Next.js `Image` component (`next/image`), but `next.config.mjs` sets `images: { unoptimized: true }`, so Next.js does not optimize the images.
 3. **Code Splitting**: Dynamic imports for heavy components
-4. **Caching**: fetch cache strategies
-5. **Font Optimization**: Self-hosted fonts with preload
+4. **Fonts**: `src/app/layout.tsx` imports `@fontsource-variable/*` packages, so the fonts are self-hosted. Nothing preloads them.
 
 ---
 
@@ -816,8 +815,7 @@ The custom domain (`furugen-island.com`) is configured outside this repository (
 
 1. **Environment Variables**: Sensitive data in server-only env vars
 2. **API Validation**: Input validation on all API routes
-3. **CORS**: API routes handle cross-origin appropriately
-4. **Authentication**: Service role keys for database operations
+3. **Authentication**: Service role keys for database operations
 
 ### Supabase keys and Row Level Security
 
