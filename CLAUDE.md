@@ -21,7 +21,7 @@ This file provides context for AI assistants working with this project.
 - **3D Graphics**: Three.js via @react-three/fiber
 - **Animation**: GSAP, Framer Motion
 - **Database**: Supabase (tanka poems)
-- **External APIs**: GitHub Issues (like counter), Anthropic (Claude)
+- **External APIs**: GitHub Issues (like counter)
 
 ## Project Structure
 
@@ -118,7 +118,6 @@ GITHUB_OWNER=              # GitHub username
 GITHUB_REPO=               # Repository name
 SUPABASE_URL=              # Supabase project URL
 SUPABASE_SERVICE_ROLE_KEY= # Supabase auth key
-ANTHROPIC_API_KEY=         # Claude API key
 ```
 
 ## Common Patterns
