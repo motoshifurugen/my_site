@@ -108,6 +108,9 @@ my_site/
 ├── src/
 │   ├── app/                      # Next.js App Router
 │   │   ├── (pages)/              # Route group (no URL segment)
+│   │   │   ├── _tanka/           # Tanka page (not routed: `_` prefix)
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── tankaCache.ts
 │   │   │   ├── blog/             # Blog listing
 │   │   │   │   ├── page.tsx
 │   │   │   │   └── [slug]/       # Dynamic blog post route
@@ -121,29 +124,37 @@ my_site/
 │   │   │   ├── profile/          # About page
 │   │   │   ├── rpg/              # RPG-style page
 │   │   │   ├── skills/           # Portfolio & skills
-│   │   │   ├── tanka/            # Japanese poetry collection
 │   │   │   └── thankyou/         # Thank you page
 │   │   ├── api/                  # API routes
 │   │   │   ├── blog/             # Blog post retrieval
-│   │   │   │   └── [slug]/route.ts
+│   │   │   │   └── [slug]/route.tsx
 │   │   │   ├── highscore/        # Game high scores
 │   │   │   ├── likes/            # GitHub Issues like counter
 │   │   │   ├── og-fetch/         # Open Graph scraping
 │   │   │   ├── tags/             # Tag filtering
 │   │   │   ├── tanka/            # Tanka CRUD (Supabase)
-│   │   │   └── tanka-likes/      # Tanka like system
+│   │   │   ├── tanka-likes/      # Tanka like system
+│   │   │   └── utils/            # Shared helpers (MDX post loading, rate limit, IP, URL check)
 │   │   ├── components/           # Atomic Design components
-│   │   │   ├── atoms/            # Basic elements (21 files)
-│   │   │   ├── molecules/        # Combined components (30 files)
-│   │   │   ├── organisms/        # Complex sections (19 files)
-│   │   │   ├── templates/        # Page layouts (6 files)
-│   │   │   └── game/             # 3D game components (5 files)
+│   │   │   ├── atoms/            # Basic elements
+│   │   │   ├── molecules/        # Combined components
+│   │   │   ├── organisms/        # Complex sections
+│   │   │   ├── templates/        # Page layouts
+│   │   │   └── game/             # 3D game components
 │   │   ├── hooks/                # Custom React hooks
+│   │   ├── my-kitchen/           # My Kitchen app legal pages
+│   │   ├── yomoyo/               # Yomoyo app landing & legal pages
 │   │   ├── layout.tsx            # Root layout
 │   │   ├── page.tsx              # Home page
 │   │   ├── globals.css           # Global styles
+│   │   ├── error.tsx             # Error boundary
+│   │   ├── global-error.tsx      # Root layout error boundary
 │   │   ├── not-found.tsx         # 404 page
+│   │   ├── robots.ts             # robots.txt
 │   │   └── sitemap.ts            # SEO sitemap
+│   ├── config/                   # Site-wide settings
+│   │   ├── links.ts              # External (SNS) links
+│   │   └── site.ts               # Site URL & shared metadata
 │   ├── data/
 │   │   └── works.json            # Portfolio works (see Core Features)
 │   ├── i18n/                     # Internationalization
@@ -157,7 +168,9 @@ my_site/
 │   └── types/                    # TypeScript definitions
 │       ├── posts.ts              # Blog post types
 │       ├── works.ts              # Portfolio work entry type
-│       └── game-objects.ts       # Game entity types
+│       ├── game-objects.ts       # Game entity types
+│       ├── tanka.ts              # Tanka API types
+│       └── openGraph.ts          # Open Graph data types
 ├── public/                       # Static assets
 ├── img/                          # Image assets
 ├── scripts/                      # Build & utility scripts
