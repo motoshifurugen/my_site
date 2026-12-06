@@ -157,7 +157,7 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
  * 名前解決の結果がプライベート宛先なら接続を失敗させる dns.lookup 互換関数。
  * undici の connector に渡され、ホスト名指定の接続（リダイレクト先含む）を守る。
  */
-function safeLookup(
+export function safeLookup(
   hostname: string,
   options: dns.LookupOneOptions | dns.LookupAllOptions,
   callback: (
