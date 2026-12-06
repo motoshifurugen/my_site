@@ -89,7 +89,6 @@ Furugen Island is a personal portfolio and blog website built with modern web te
 | --------------------------------- | ------------------------ |
 | Supabase                          | Database for tanka poems |
 | GitHub Issues API (@octokit/rest) | Like counter storage     |
-| Anthropic SDK                     | Claude AI integration    |
 
 ### Development Tools
 
@@ -729,7 +728,6 @@ animation: {
 | `GITHUB_REPO`               | Server              | Repository name      |
 | `SUPABASE_URL`              | Server              | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server              | Supabase auth        |
-| `ANTHROPIC_API_KEY`         | Server              | Claude API key       |
 
 `NEXT_PUBLIC_API_URL` is inlined at build time and points the static site at the API host. Its value differs per environment:
 
