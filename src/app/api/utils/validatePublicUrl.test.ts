@@ -1,14 +1,52 @@
 import assert from 'node:assert/strict'
 import dns from 'node:dns'
 import http from 'node:http'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { fetch } from 'undici'
 import {
   assertPublicUrl,
   createSafeDispatcher,
   isPrivateIp,
+  safeLookup,
   UnsafeUrlError,
 } from './validatePublicUrl'
+
+type LookupAllCallback = (
+  err: NodeJS.ErrnoException | null,
+  addresses: dns.LookupAddress[],
+) => void
+
+interface SafeLookupResult {
+  err: NodeJS.ErrnoException | null
+  address: string | dns.LookupAddress[]
+  family?: number
+}
+
+function mockDnsLookup(
+  t: TestContext,
+  respond: (callback: LookupAllCallback) => void,
+) {
+  return t.mock.method(
+    dns,
+    'lookup',
+    (
+      _hostname: string,
+      _options: dns.LookupAllOptions,
+      callback: LookupAllCallback,
+    ) => respond(callback),
+  )
+}
+
+function runSafeLookup(
+  hostname: string,
+  options: dns.LookupOneOptions | dns.LookupAllOptions,
+): Promise<SafeLookupResult> {
+  return new Promise((resolve) => {
+    safeLookup(hostname, options, (err, address, family) =>
+      resolve({ err, address, family }),
+    )
+  })
+}
 
 test('isPrivateIp: プライベート/予約 IPv4 をブロック', () => {
   for (const ip of [
@@ -227,6 +265,76 @@ test('assertPublicUrl: 解決先がすべてパブリックなら URL を返す'
   assert.deepEqual(lookup.mock.calls[0].arguments, [
     'example.com',
     { all: true },
+  ])
+})
+
+test('safeLookup: 名前解決のエラーをそのまま callback に渡す', async (t) => {
+  const error = Object.assign(new Error('getaddrinfo ENOTFOUND example.com'), {
+    code: 'ENOTFOUND',
+  })
+  mockDnsLookup(t, (callback) => callback(error, []))
+
+  const { err } = await runSafeLookup('example.com', {})
+
+  assert.equal(err, error)
+})
+
+test('safeLookup: 解決先の2件目だけがプライベートでも UnsafeUrlError を渡す', async (t) => {
+  // 先頭だけを調べる実装を見逃さないため、プライベートなアドレスを後ろに置く
+  mockDnsLookup(t, (callback) =>
+    callback(null, [
+      { address: '93.184.216.34', family: 4 },
+      { address: '10.0.0.1', family: 4 },
+    ]),
+  )
+
+  const { err } = await runSafeLookup('example.com', {})
+
+  assert.ok(err instanceof UnsafeUrlError)
+  assert.equal(err.message, 'Blocked private address: 10.0.0.1')
+})
+
+test('safeLookup: 解決先がすべてパブリックで all: true なら解決結果の配列をそのまま返す', async (t) => {
+  const addresses = [
+    { address: '93.184.216.34', family: 4 },
+    { address: '2606:4700:4700::1111', family: 6 },
+  ]
+  mockDnsLookup(t, (callback) => callback(null, addresses))
+
+  const { err, address } = await runSafeLookup('example.com', { all: true })
+
+  assert.equal(err, null)
+  assert.equal(address, addresses)
+})
+
+test('safeLookup: 解決先がすべてパブリックで all を指定しないなら先頭の address と family を返す', async (t) => {
+  // family の値で先頭を返したと区別できるよう、先頭を IPv6 にする
+  mockDnsLookup(t, (callback) =>
+    callback(null, [
+      { address: '2606:4700:4700::1111', family: 6 },
+      { address: '93.184.216.34', family: 4 },
+    ]),
+  )
+
+  const { err, address, family } = await runSafeLookup('example.com', {})
+
+  assert.equal(err, null)
+  assert.equal(address, '2606:4700:4700::1111')
+  assert.equal(family, 6)
+})
+
+test('safeLookup: dns.lookup を受け取った options に all: true を足して呼ぶ', async (t) => {
+  const lookup = mockDnsLookup(t, (callback) =>
+    callback(null, [{ address: '93.184.216.34', family: 4 }]),
+  )
+
+  await runSafeLookup('example.com', { family: 4 })
+
+  assert.equal(lookup.mock.callCount(), 1)
+  // 第3引数は safeLookup 内部の callback なので比べない
+  assert.deepEqual(lookup.mock.calls[0].arguments.slice(0, 2), [
+    'example.com',
+    { family: 4, all: true },
   ])
 })
 
