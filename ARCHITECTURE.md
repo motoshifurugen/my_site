@@ -602,20 +602,35 @@ function Component() {
 ```typescript
 // tailwind.config.ts
 colors: {
-  'main-white': '#f7f7f3',
-  'main-black': '#233544',
-  'night-white': '#F2F2F2',
-  'night-black': '#222831',
-  'night-teal': '#99e1d9',
-  'night-gray': '#414952',
-  'night-orange': '#f66b0e',
-  'like-pink': '#FF0080',
+  'main-white': '#F6F6F6',
+  'main-black': '#4A4A4A',
+  'night-white': '#E0E0E0',
+  'night-black': '#2E2E3F',
+  'night-teal': '#33A597',
+  'night-gray': '#4B4B5A',
+  'night-orange': '#FBBF24',
+  'like-pink': '#E95B6B',
+  sand: '#F3E9D2',
+  white: '#FFFFFF',
+  gray: '#E5E7E6',
   teal: {
-    50: '#E6FAF9',
-    // ... full palette
-    900: '#003D36',
+    DEFAULT: '#0F8277',
+    50: '#E7F4F2',
+    100: '#C3E5E0',
+    200: '#97D2CA',
+    300: '#5FBAAF',
+    400: '#2C9F93',
+    500: '#0F8277',
+    600: '#0C6E64',
+    700: '#0A5952',
+    800: '#08453F',
+    900: '#06332E',
   },
-  orange: '#ff7340',
+  orange: {
+    DEFAULT: '#F59E0B',
+    50: '#FEF3C7',
+    800: '#92400E',
+  },
 }
 ```
 
@@ -630,9 +645,9 @@ colors: {
 ```typescript
 // tailwind.config.ts
 animation: {
-  'cloud-move-1': 'cloud-move-1 60s linear infinite',
-  'twinkle-1': 'twinkle 3s ease-in-out infinite',
-  'shooting-star-1': 'shooting-star 6s linear infinite',
+  'cloud-move-1': 'cloudMove1 30s linear infinite',
+  'twinkle-1': 'twinkle 4s ease-in-out infinite',
+  'shooting-star-1': 'shootingStar1 6s ease-out infinite',
 }
 ```
 
