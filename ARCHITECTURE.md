@@ -318,26 +318,23 @@ Game Components:
 
 ### Atoms (Basic Elements)
 
-| Component        | Purpose             |
-| ---------------- | ------------------- |
-| TitleAnimation   | Animated title text |
-| SubmitButton     | Form submit button  |
-| Highlight        | Text highlighter    |
-| LoadingCircle    | Loading spinner     |
-| GoogleAnalytics  | Analytics script    |
-| TocScrollManager | TOC scroll handling |
+| Component      | Purpose             |
+| -------------- | ------------------- |
+| TitleAnimation | Animated title text |
+| SubmitButton   | Form submit button  |
+| Highlight      | Text highlighter    |
+| LoadingCircle  | Loading spinner     |
 
 ### Molecules (Combined Components)
 
-| Component  | Purpose                  |
-| ---------- | ------------------------ |
-| BlogCard   | Blog post preview card   |
-| InputText  | Form input with label    |
-| Tags       | Tag list display         |
-| LikeButton | Like interaction button  |
-| CodeBlock  | Syntax-highlighted code  |
-| UrlCard    | URL preview card         |
-| SnsIcon    | Social media icon button |
+| Component         | Purpose                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| BlogCard          | Blog post preview card                                            |
+| InputText         | Form input with label                                             |
+| Tags              | Tag list display                                                  |
+| LikeButton        | Like interaction button                                           |
+| CodeBlock         | Syntax-highlighted code                                           |
+| BackgroundWrapper | Home page day/night sky background (p5 on desktop, CSS on mobile) |
 
 ### Organisms (Complex Sections)
 
@@ -348,18 +345,16 @@ Game Components:
 | SkillTimeline | Skills display     |
 | WorkList      | Work history       |
 | ThemeSwitch   | Dark/light toggle  |
-| TopSection    | Hero section       |
 
 ### Templates (Page Layouts)
 
-| Component         | Purpose                      |
-| ----------------- | ---------------------------- |
-| Header            | Site navigation              |
-| Footer            | Site footer                  |
-| Sidebar           | Page sidebar                 |
-| ClientWrapper     | Client-side provider wrapper |
-| ArticleContent    | Blog article layout          |
-| BackgroundWrapper | Background decorations       |
+| Component      | Purpose                      |
+| -------------- | ---------------------------- |
+| Header         | Site navigation              |
+| Footer         | Site footer                  |
+| Sidebar        | Page sidebar                 |
+| ClientWrapper  | Client-side provider wrapper |
+| ArticleContent | Blog article layout          |
 
 ---
 
