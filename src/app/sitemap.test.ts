@@ -49,7 +49,7 @@ test('sitemap: 6件目からは getAllPosts() の記事 URL を件数も順も�
   const result = await sitemap()
   // Then
   assert.deepEqual(
-    result.slice(5).map((entry) => entry.url),
+    result.slice(5, 5 + posts.length).map((entry) => entry.url),
     posts.map((post) => `https://furugen-island.com/my_site/blog/${post.slug}`),
   )
 })
@@ -72,4 +72,15 @@ test('sitemap: date のある記事の lastModified は date を ISO 形式に�
     )
     assert.equal(entry.lastModified, new Date(post.date).toISOString())
   }
+})
+
+test('sitemap: 記事の後ろに台所図鑑の紹介ページを1件だけ置く', async () => {
+  // Given/When: Next がビルド時に呼ぶ sitemap() の戻り値と公開記事の数
+  const posts = await getAllPosts()
+  const result = await sitemap()
+  // Then: 固定5ページ＋記事の後ろに紹介ページが1件ある
+  assert.deepEqual(
+    result.slice(5 + posts.length).map((entry) => entry.url),
+    ['https://furugen-island.com/my_site/mykitchen-free-trial'],
+  )
 })
