@@ -38,5 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: post.date ? new Date(post.date).toISOString() : currentDate,
   }))
 
-  return [...defaultPages, ...blogPages]
+  // 台所図鑑の紹介ページ（検索から入る人向け）。記事の後ろに置き、先頭5件と記事の並びは変えない。
+  const appPages: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/mykitchen-free-trial`,
+      lastModified: currentDate,
+    },
+  ]
+
+  return [...defaultPages, ...blogPages, ...appPages]
 }
