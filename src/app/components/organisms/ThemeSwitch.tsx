@@ -3,6 +3,7 @@
 import { useIsDarkMode } from '@/app/hooks/useIsDarkMode'
 import { useEffect } from 'react'
 import { FiMoon, FiSun } from 'react-icons/fi'
+import { resolveInitialDark } from './initialTheme'
 
 const THEME_STORAGE_KEY = 'theme'
 
@@ -11,10 +12,10 @@ const ThemeSwitch = () => {
   const theme = useIsDarkMode() ? 'dark' : 'light'
 
   useEffect(() => {
-    const prefersDark =
-      localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ||
-      (!(THEME_STORAGE_KEY in localStorage) &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches)
+    const prefersDark = resolveInitialDark(
+      localStorage.getItem(THEME_STORAGE_KEY),
+      window.matchMedia('(prefers-color-scheme: dark)').matches,
+    )
     document.documentElement.classList.toggle('dark', prefersDark)
   }, [])
 
