@@ -51,14 +51,27 @@ const data: Post[] = fetchData() // Good
 | Enum      | PascalCase       | `Direction`     |
 | Generic   | Single uppercase | `T`, `K`, `V`   |
 
-### Import Order (enforced by Prettier)
+### Import Order (prettier-plugin-organize-imports)
 
-1. React imports
-2. Next.js imports
-3. External libraries
-4. Internal modules (`@/`)
-5. Relative imports
-6. Type imports
+Prettier runs `prettier-plugin-organize-imports` (the only entry in `plugins` in `.prettierrc`). The plugin calls the TypeScript `organizeImports` action, which:
+
+- sorts imports by module name within each block of consecutive imports
+- keeps blank lines between import blocks; never moves an import across a blank line
+- sorts the names inside each import (`{ useEffect, useState }`)
+- removes unused imports
+
+It does not create groups on its own (React, Next.js, external, `@/`, relative, or type). In `src/app/components/templates/ArticleContent.tsx`, lines 1-5 (external) and lines 7-13 (`@/`) stay apart only because line 6 is blank. Lines 15-19 have no blank line between them, so `@/config/site`, the type import from `@/types/posts`, `prismjs/...`, and `react` are sorted together by name. With no blank line, `src/app/layout.tsx` starts like this after formatting:
+
+```typescript
+import ClientWrapper from '@/app/components/templates/ClientWrapper'
+import { SITE_URL, baseOpenGraph } from '@/config/site'
+import '@fortawesome/fontawesome-svg-core/styles.css'
+import { GoogleAnalytics } from '@next/third-parties/google'
+import type { Metadata } from 'next'
+import { ThemeProvider } from 'next-themes'
+```
+
+Do not sort imports by hand. Run `npm run fix` to rewrite them and `npm run lint` to check them.
 
 ---
 
@@ -96,8 +109,8 @@ export default function InteractiveComponent() {
 ```typescript
 'use client' // Only if needed
 
-import { useState, useEffect } from 'react'
 import { useI18n } from '@/i18n'
+import { useEffect, useState } from 'react'
 
 interface ComponentProps {
   title: string
