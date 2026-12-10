@@ -512,6 +512,19 @@ export const state = {
 
 export function queueMove(direction: MoveDirection) { ... }
 export function stepCompleted() { ... }
+export function setRef(ref: Object3D) { ... }
+export function reset() { ... }
+```
+
+### Map State (Zustand)
+
+```typescript
+// src/app/components/game/stores/map.ts
+interface StoreState {
+  rows: Row[]
+  addRows: () => void
+  reset: () => void
+}
 ```
 
 ### i18n Context
@@ -527,11 +540,12 @@ interface I18nContextType {
 
 ### Theme Context
 
-Managed by `next-themes`:
+`src/app/layout.tsx` wraps the app in `<ThemeProvider attribute="class">` from `next-themes`. Nothing in `src/` calls `useTheme`. The switch and the display both work on the `dark` class of `<html>`:
 
-- `theme`: 'light' | 'dark' | 'system'
-- Persisted to localStorage
-- System preference detection
+- `ThemeProvider` also writes the class (next-themes defaults: storage key `theme`, OS preference on). Its inline script runs before hydration and puts `dark` or `light` on `<html>` from the stored `theme` value, or from `prefers-color-scheme` when nothing is stored. If nothing was stored when the page loaded, it re-applies the OS preference whenever that changes
+- `ThemeSwitch` (`src/app/components/organisms/ThemeSwitch.tsx`) offers two choices, light and dark. A click toggles the `dark` class on `<html>` and writes `'light'` or `'dark'` to localStorage under the `theme` key
+- On mount, `ThemeSwitch` sets the `dark` class again from the stored `theme` value. With no stored value, it follows the OS `prefers-color-scheme` (`resolveInitialDark` in `src/app/components/organisms/initialTheme.ts`)
+- `useIsDarkMode` (`src/app/hooks/useIsDarkMode.ts`) reads the `dark` class and watches it with a `MutationObserver`. On the server it returns `false` (light)
 
 ---
 
