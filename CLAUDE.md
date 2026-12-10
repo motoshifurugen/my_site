@@ -14,7 +14,7 @@ This file provides context for AI assistants working with this project.
 
 ## Tech Stack
 
-- **Framework**: Next.js 16.4.6 (App Router)
+- **Framework**: Next.js 16.5.0 (App Router)
 - **Language**: TypeScript 5 (strict mode)
 - **Styling**: Tailwind CSS 3.4.10
 - **State Management**: Zustand (game), React Context (i18n, theme)
