@@ -450,9 +450,15 @@ Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 
 **Endpoints**:
 
-- `GET /api/tanka` - List poems (with pagination)
-- `GET /api/tanka-likes` - Get like status
-- `POST /api/tanka-likes` - Toggle like
+- `GET /api/tanka?page={page}&limit={limit}` - List poems, newest first. Returns `{ tanka: TankaData[], pagination: { currentPage, totalItems, totalPages, hasNext, hasPrev } }` (`TankaResponse` in `src/types/tanka.ts`)
+  - `page` defaults to 1 and `limit` defaults to 12
+  - 400 with `{ error }` when `page` or `limit` is not a string of digits only, `page` is not from 1 to `Number.MAX_SAFE_INTEGER`, or `limit` is not from 1 to 100. An empty value such as `?page=` also gets 400 (`src/app/api/tanka/paginationValidation.ts`)
+- `GET /api/tanka-likes?tweetId={id}` - Get the like count of a poem and whether the client IP has liked it
+- `POST /api/tanka-likes` - Body `{ tweetId, liked }`. Adds the like of the client IP when `liked` is `true`, and removes it when `liked` is `false`
+  - 400 with `{ error }` when the body is not JSON, or `liked` is not a boolean
+  - 404 with `{ error }` when no poem has the `tweetId`
+
+Both `/api/tanka-likes` endpoints return `{ tweetId, likeCount, isLiked }`. They get 400 with `{ error }` when `tweetId` is missing, is not a string of digits only, or is greater than `9223372036854775807` (the BIGINT maximum) (`src/app/api/tanka-likes/tweetIdValidation.ts`)
 
 ### High Score API (GitHub Issues)
 
