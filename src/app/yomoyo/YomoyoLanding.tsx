@@ -95,7 +95,7 @@ export default function YomoyoLanding() {
         <h2 className="text-xl font-semibold">{c.screenshotsHeading}</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {SCREENSHOT_SRCS.map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
+            // eslint-disable-next-line @next/next/no-img-element -- スクリーンショットの寸法をコードに持たないので、width/height が要る next/image を使わない
             <img
               key={src}
               src={`${BASE_PATH}${src}`}
