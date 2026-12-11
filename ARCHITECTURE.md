@@ -197,12 +197,18 @@ my_site/
 ```
 Blog Post Flow:
 1. MDX files in /src/posts/
-2. API route reads files with gray-matter
-3. Page fetches via API and renders with next-mdx-remote
+2. Pages read the files directly with fs and gray-matter through
+   src/app/api/utils/getPostData.tsx (no HTTP request to the API)
+   - blog/page.tsx calls getAllPostsMeta() for the list
+   - blog/[slug]/page.server.tsx calls getPostBySlug() for one post,
+     and getAllPostsMeta() in generateStaticParams
+3. ArticleContent renders the post body with next-mdx-remote
 4. Syntax highlighting via Prism
 5. Math rendering via KaTeX
 6. Like counter via GitHub Issues
 ```
+
+**Limited posts**: `getAllPostsMeta()` and `getAllPosts()` drop posts tagged `限定公開` (`LIMITED_TAG` in `getPostData.tsx`). These posts do not appear in the blog list or the sitemap, and `generateStaticParams` does not build a page for them.
 
 **MDX Frontmatter Schema**:
 
@@ -402,8 +408,8 @@ Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 
 ```
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│ Server Comp │────▶│   fetch()   │────▶│  External   │
-│   (page)    │     │  (cached)   │     │    API      │
+│ Server Comp │────▶│ getPostData │────▶│ src/posts/  │
+│   (page)    │     │ fs + matter │     │   *.mdx     │
 └──────┬──────┘     └─────────────┘     └─────────────┘
        │
        ▼
@@ -412,6 +418,8 @@ Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 │    HTML     │
 └─────────────┘
 ```
+
+No server component fetches an external API. The blog pages read the local MDX files at build time.
 
 ---
 
