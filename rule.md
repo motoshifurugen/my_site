@@ -453,8 +453,11 @@ refactor/component-structure
 
 ### Pre-commit
 
-- Prettier formatting runs automatically
-- ESLint checks must pass
+No git hook runs on commit, so run these by hand before you commit:
+
+- `npm run lint` must pass (ESLint with `--max-warnings 0` and `prettier --check .`)
+- `npm test` must have no failures
+- Fix formatting and auto-fixable lint errors with `npm run fix`
 
 ---
 
