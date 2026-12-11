@@ -50,7 +50,7 @@ Furugen Island is a personal portfolio and blog website built with modern web te
 
 | Technology          | Purpose                     |
 | ------------------- | --------------------------- |
-| Tailwind CSS 3.4.10 | Utility-first CSS framework |
+| Tailwind CSS 3.4.19 | Utility-first CSS framework |
 | PostCSS             | CSS processing              |
 | CSS Modules         | Component-scoped styles     |
 
