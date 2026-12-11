@@ -16,7 +16,7 @@ This file provides context for AI assistants working with this project.
 
 - **Framework**: Next.js 16.5.1 (App Router)
 - **Language**: TypeScript 5 (strict mode)
-- **Styling**: Tailwind CSS 3.4.10
+- **Styling**: Tailwind CSS 3.4.19
 - **State Management**: Zustand (game), React Context (i18n, theme)
 - **3D Graphics**: Three.js via @react-three/fiber
 - **Animation**: GSAP, Framer Motion
