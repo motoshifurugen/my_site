@@ -431,8 +431,10 @@ No server component fetches an external API. The blog pages read the local MDX f
 
 - `GET /api/blog` - List posts returned by `getAllPosts`. Takes no query parameters
 - `GET /api/blog/[slug]` - Get one post
+  - 404 with no body when `slug` fails `isValidSlug` or no post has the `slug` (`postExists` in `src/app/api/utils/getPostData.tsx`)
+  - 500 with no body when reading the post throws
 
-**Response** of `GET /api/blog/[slug]`:
+**Response** of `GET /api/blog/[slug]` (200):
 
 ```typescript
 {
@@ -477,10 +479,12 @@ Both `/api/tanka-likes` endpoints return `{ tweetId, likeCount, isLiked }`. They
 
 **Endpoints**:
 
-- `GET /api/highscore` - Get the game high score
+- `GET /api/highscore` - Get the game high score. Returns `{ highScore, issueNumber }`
 - `POST /api/highscore` - Body `{ score }`. Saves `score` only when it beats the current high score, and returns `{ highScore, updated }`
   - 400 with `{ error }` when the body is not JSON, or `score` is not an integer from 0 to 100,000 (`src/app/api/highscore/scoreValidation.ts`)
   - 429 with `{ error }` when the client IP exceeds the rate limit. The high score is not written
+
+`GET /api/highscore` and `POST /api/highscore` create the Issue `highscore-game` with body `0` and label `highscore` when no open one exists, so `GET /api/highscore` also writes to GitHub. In that case `GET /api/highscore` returns `{ highScore: 0, issueNumber }` with the number of the new Issue.
 
 **Storage**: GitHub Issue with title `highscore-game` and label `highscore`
 
