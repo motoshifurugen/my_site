@@ -142,6 +142,7 @@ my_site/
 │   │   │   └── game/             # 3D game components
 │   │   ├── hooks/                # Custom React hooks
 │   │   ├── my-kitchen/           # My Kitchen app legal pages
+│   │   ├── mykitchen-free-trial/ # My Kitchen (台所図鑑) intro page
 │   │   ├── yomoyo/               # Yomoyo app landing & legal pages
 │   │   ├── layout.tsx            # Root layout
 │   │   ├── page.tsx              # Home page
