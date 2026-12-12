@@ -266,7 +266,6 @@ src/app/components/game/
 ├── Result.tsx            # Game-over panel with high score
 ├── Result.css
 ├── const.ts              # Tile size and tile index range
-├── metadata.ts           # Sample row data (not imported)
 ├── hooks/                # Keyboard input, animation, hit detection
 ├── utilities/            # Row generation, position/rotation math, key mapping, high-score fetch
 └── stores/
