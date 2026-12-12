@@ -294,8 +294,8 @@ Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 **Features**:
 
 - Read-only poem list (`GET /api/tanka`); likes are read with `GET /api/tanka-likes` and set or removed with `POST /api/tanka-likes`
-- Tag filtering
-- Like system (per user)
+- Tags on each poem, grouped and shown by category (no filtering by tag)
+- Likes counted per client IP (stored in the `user_ip` column)
 - Pagination
 
 ### 4. Internationalization
