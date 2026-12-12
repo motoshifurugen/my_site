@@ -373,7 +373,8 @@ Test files (`*.test.ts` in `stores/` and `utilities/`) are not listed.
 | Component     | Purpose            |
 | ------------- | ------------------ |
 | BlogGrid      | Grid of blog cards |
-| MessageBoard  | Contact form       |
+| MessageBoard  | Announcements list |
+| Form          | Contact form       |
 | SkillTimeline | Skills display     |
 | WorkList      | Work history       |
 | ThemeSwitch   | Dark/light toggle  |
