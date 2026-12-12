@@ -499,7 +499,18 @@ Returns the Open Graph data of `url`. Gets 400 with `{ error }` when `url` is mi
 - `category` - Exact match on the tag category
 - `search` - Partial match on `name` or `description`. An empty value means no filter. A value containing any of `,` `(` `)` `"` `\`, or longer than 100 characters, gets 400 with `{ error }` and Supabase is not queried (`src/app/api/tags/searchValidation.ts`)
 
-**Response**: Array of tag objects
+**Response**: `{ tags: [...] }`, sorted by `name` ascending. Each tag has 7 fields:
+
+- `id`, `name`, `slug`, `category`, `description`
+- `createdAt` - `created_at` of the `tags` row
+- `keywords` - The `tag_dictionary` rows of the tag. An empty array when the tag has none
+  - Each element is `{ keyword, matchType, priority }`. `matchType` is `match_type` of the row
+
+**Errors**: 500 with `{ error }` in 3 cases:
+
+- `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is not set: `{ error: 'Supabase configuration is missing' }`. Supabase is not queried
+- Supabase returns an error: `{ error: 'Failed to fetch tags data' }`
+- An exception is thrown: `{ error: 'Internal server error' }`
 
 ---
 
