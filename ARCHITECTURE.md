@@ -448,9 +448,14 @@ No server component fetches an external API. The blog pages read the local MDX f
 
 **Endpoints**:
 
-- `GET /api/likes?articleId={id}` - Get like count
-- `POST /api/likes` - Increment like count
+- `GET /api/likes?articleId={id}` - Get the like count of an article. Returns `{ articleId, likeCount, issueNumber }`
+  - 400 with `{ error }` when `articleId` is missing or does not match `[A-Za-z0-9_-]{1,100}` (`parseArticleId` in `src/app/api/likes/articleIdValidation.ts`)
+- `POST /api/likes` - Body `{ articleId, liked }`. Adds 1 to the like count when `liked` is `true`, and subtracts 1 when `liked` is `false` (never below 0). Returns `{ articleId, likeCount, issueNumber, liked }`
+  - 400 with `{ error }` when the body is not JSON, `articleId` is missing or does not match `[A-Za-z0-9_-]{1,100}`, or `liked` is not a boolean
+  - 429 with `{ error }` when the client IP exceeds the rate limit (`likes` in `src/app/api/utils/rateLimit.ts`). The like count is not written
 - `GET /api/likes/bulk?articleIds={id1},{id2},...` - Get like counts for several articles at once. Returns `{ likes: { [articleId]: number } }`. Gets 400 with `{ error }` when `articleIds` is missing or empty, holds more than 100 IDs, or holds an ID that does not match `[A-Za-z0-9_-]{1,100}` (`src/app/api/likes/articleIdValidation.ts`)
+
+`GET /api/likes` and `POST /api/likes` create the Issue `likes-{articleId}` with body `0` and label `blog-likes` when none exists, so `GET /api/likes` also writes to GitHub.
 
 **Storage**: GitHub Issues (title: `likes-{articleId}`)
 
