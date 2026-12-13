@@ -125,12 +125,13 @@ SUPABASE_SERVICE_ROLE_KEY= # Supabase auth key
 ### Data Fetching
 
 ```typescript
-// Server component
-const res = await fetch(`${apiUrl}/blog/`, { cache: 'force-cache' })
+// Server component: read local MDX (src/app/api/utils/getPostData.tsx)
+const posts = await getAllPostsMeta()
+const post = await getPostBySlug(slug)
 
-// Client hook
+// Client component: call the API on Vercel via NEXT_PUBLIC_API_URL
 useEffect(() => {
-  fetch(`/api/likes?articleId=${id}`).then(...)
+  fetch(`${process.env.NEXT_PUBLIC_API_URL}/likes?articleId=${id}`).then(...)
 }, [id])
 ```
 
