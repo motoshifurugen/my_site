@@ -334,58 +334,116 @@ export const useGameStore = create<GameStore>((set) => ({
 ### API Route Structure
 
 ```typescript
-// src/app/api/[resource]/route.ts
+// src/app/api/highscore/route.tsx (abridged)
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
   try {
-    const data = await fetchData()
-    return NextResponse.json(data)
+    const highScoreData = await getHighScore()
+    return NextResponse.json(highScoreData)
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch' }, { status: 500 })
+    console.error('最高スコア取得エラー:', error)
+    return NextResponse.json(
+      { error: '最高スコアの取得に失敗しました' },
+      { status: 500 },
+    )
   }
 }
 
 export async function POST(request: NextRequest) {
+  let body: unknown
   try {
-    const body = await request.json()
-    const result = await saveData(body)
-    return NextResponse.json(result, { status: 201 })
+    body = await request.json()
+  } catch {
+    return NextResponse.json(
+      { error: 'リクエストボディが不正です' },
+      { status: 400 },
+    )
+  }
+
+  const { score } = (body ?? {}) as { score?: unknown }
+
+  if (!isValidScore(score)) {
+    return NextResponse.json({ error: 'scoreが不正です' }, { status: 400 })
+  }
+
+  // rate limit check (429) omitted
+
+  try {
+    const current = await getHighScore()
+    if (score > current.highScore) {
+      await setHighScore(score, current.issueNumber)
+      return NextResponse.json({ highScore: score, updated: true })
+    } else {
+      return NextResponse.json({ highScore: current.highScore, updated: false })
+    }
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to save' }, { status: 500 })
+    console.error('最高スコア更新エラー:', error)
+    return NextResponse.json(
+      { error: '最高スコアの更新に失敗しました' },
+      { status: 500 },
+    )
   }
 }
 ```
 
+A success response omits `status` and returns 200. Invalid input returns 400, a rate-limited request 429, and an exception 500.
+
 ### Server-Side Fetching
 
-```typescript
-// In Server Components
-const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/blog`, {
-  cache: 'force-cache', // or 'no-store' for dynamic
-})
-const data = await res.json()
+Server Components do not fetch an external API. They read the local `src/posts/*.mdx` files at build time through `src/app/api/utils/getPostData.tsx`.
+
+```tsx
+// src/app/(pages)/blog/page.tsx
+import { getAllPostsMeta } from '@/app/api/utils/getPostData'
+import ArticleList from '@/app/components/templates/ArticleList'
+
+export default async function Blog() {
+  const posts = await getAllPostsMeta()
+
+  return <ArticleList initialPosts={posts} />
+}
+```
+
+```tsx
+// src/app/(pages)/blog/[slug]/page.server.tsx
+import { getAllPostsMeta, getPostBySlug } from '@/app/api/utils/getPostData'
+
+export async function generateStaticParams() {
+  const posts = await getAllPostsMeta()
+  return posts.map((post) => ({
+    slug: post.slug,
+  }))
+}
+
+export const getBlogArticle = async (slug: string) => {
+  return await getPostBySlug(slug)
+}
 ```
 
 ### Client-Side Fetching
 
+The API runs on Vercel. CI deletes the route files before the static export, so a relative path such as `/api/likes` does not reach it. Call the API through `NEXT_PUBLIC_API_URL`.
+
 ```typescript
-// In Client Components
+// src/app/components/molecules/LikeButton.tsx (abridged)
 useEffect(() => {
-  const fetchData = async () => {
-    setLoading(true)
+  const fetchLikeInfo = async () => {
     try {
-      const res = await fetch('/api/likes')
-      const data = await res.json()
-      setData(data)
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/likes?articleId=${articleId}`,
+      )
+
+      if (response.ok) {
+        const data = await response.json()
+        setLikeCount(data.likeCount)
+      }
     } catch (error) {
-      setError(error)
-    } finally {
-      setLoading(false)
+      console.error(error)
     }
   }
-  fetchData()
-}, [])
+  fetchLikeInfo()
+}, [articleId])
 ```
 
 ---
