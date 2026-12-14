@@ -57,6 +57,7 @@
     "remark-math": "^6.0.0",
     "three": "^0.187.0",
     "tocbot": "^4.36.8",
+    "undici": "^8.14.1",
     "zustand": "^4.5.7"
   },
   "devDependencies": {
