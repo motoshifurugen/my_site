@@ -151,12 +151,10 @@ return <h1>{t.blog.title}</h1>
 
 ## Deployment
 
-- **Static site**: GitHub Pages, deployed by CI (`.github/workflows/nextjs.yml`) on push to `main`. This is the canonical deploy path.
-- **API**: Vercel, reached from the static site via `NEXT_PUBLIC_API_URL`.
+- **Site and API**: Vercel. A push to `main` deploys to production, served at https://furugen-island.com/my_site.
 - **Base Path**: `/my_site`
-- **Build**: Prettier formatting runs before build; CI injects `output: export` (`static_site_generator: next`) to produce the static `out/`.
-- **API routes in the static export**: before the build, CI deletes every `src/app/api/**/route.ts(x)` (`output: export` cannot build dynamic route handlers; the API runs on Vercel). Put dynamic route handlers only there, and never import a route file from a page or component. See ARCHITECTURE.md "Deployment" for the local reproduction steps.
-- **Note**: the `deploy` script in `package.json` is legacy and does not work with the current config (`output: "export"` is disabled, so `out/` is not generated).
+- **Build**: Prettier formatting runs before `next build`.
+- The GitHub Pages static export was retired on 2026-12-14 (#538). There is no static `out/` build any more.
 
 ## Notes for AI Assistants
 
