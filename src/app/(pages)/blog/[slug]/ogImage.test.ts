@@ -35,7 +35,7 @@ test('ARTICLE_OG_IMAGE_SIZE: 横長の 1200×630 である', () => {
 test('articleOgImagePath: /blog/{slug}/og.png を返す', () => {
   // Given/When
   const result = articleOgImagePath('create_my_site')
-  // Then: 拡張子 .png を持つ（GitHub Pages が image/png で配信する）
+  // Then: og.png/route.tsx が配信するパスを指す
   assert.equal(result, '/blog/create_my_site/og.png')
 })
 

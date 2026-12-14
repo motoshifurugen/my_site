@@ -22,7 +22,7 @@ import {
 } from './site'
 
 test('SITE_URL: 公開サイトの basePath 込みの URL である', () => {
-  // Given/When/Then: GitHub Pages の公開先（basePath /my_site）を指す
+  // Given/When/Then: Vercel の公開先（basePath /my_site）を指す
   assert.equal(SITE_URL, 'https://furugen-island.com/my_site')
 })
 

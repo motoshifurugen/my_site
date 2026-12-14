@@ -2,8 +2,7 @@
 
 export const ARTICLE_OG_IMAGE_SIZE = { width: 1200, height: 630 }
 
-// 拡張子 .png を付ける。GitHub Pages は拡張子で Content-Type を決めるため。
-// basePath は metadataBase が付けるので含めない。
+// og.png/route.tsx が配信するパス。basePath は metadataBase が付けるので含めない。
 export const articleOgImagePath = (slug: string): string =>
   `/blog/${slug}/og.png`
 

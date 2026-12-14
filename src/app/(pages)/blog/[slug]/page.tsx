@@ -9,7 +9,7 @@ import { ARTICLE_OG_IMAGE_SIZE, articleOgImagePath } from './ogImage'
 import { getBlogArticle } from './page.server'
 import { selectRelatedPosts } from './relatedPosts'
 
-// 静的書き出し（output: export）で [slug] を事前生成するため、route セグメントから
+// ビルド時に [slug] を事前生成するため、route セグメントから
 // generateStaticParams を公開する（Next は page.server.tsx 側の export を拾わない）。
 export { generateStaticParams } from './page.server'
 
