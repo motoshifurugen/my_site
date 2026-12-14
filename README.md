@@ -1,7 +1,6 @@
 # Furugen Island 🏝️ - ブログ付きポートフォリオサイト
 
 [![最終コミット](https://img.shields.io/github/last-commit/motoshifurugen/my_site?style=flat-square)](https://github.com/motoshifurugen/my_site/commits/main)
-[![GitHub Pagesでデプロイ](https://img.shields.io/badge/Deploy-GitHub%20Pages-222?logo=githubpages&style=flat-square)](https://github.com/motoshifurugen/my_site/actions/workflows/nextjs.yml)
 [![サイト表示中](https://img.shields.io/website?url=https%3A%2F%2Ffurugen-island.com%2Fmy_site&style=flat-square)](https://furugen-island.com/my_site)
 [![Code Size](https://img.shields.io/github/languages/code-size/motoshifurugen/my_site?style=flat-square)](https://github.com/motoshifurugen/my_site)
 [![UI](https://img.shields.io/badge/UI-TailwindCSS-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)](<>)
@@ -23,8 +22,7 @@ MDX対応ブログで日々を記録しながら、ジェネラティブアー�
 - **Next.js**
 - **Tailwind CSS**
 - **TypeScript**
-- **GitHub Pages**（静的サイトのホスティング）
-- **Vercel**（API のホスティング）
+- **Vercel**（サイトと API のホスティング）
 - **MDX**（ブログ）
 - **p5.js**（ジェネラティブアート）
 - **Three.js**（ゲーム画面）
@@ -51,13 +49,9 @@ http://localhost:3000/my_site でサイトが表示されます。
 
 ## デプロイ構成
 
-本番は静的サイトと API の二元構成です。
+サイトと API は Vercel で動かしています。`main` ブランチへの push で Vercel が本番にデプロイし、https://furugen-island.com/my_site で配信します。
 
-- **静的サイト**: `main` ブランチへの push をトリガーに、GitHub Actions（`.github/workflows/nextjs.yml`）が静的エクスポートして GitHub Pages へ自動デプロイします。これが正規のデプロイ経路です。
-  - 静的エクスポートは動的な API ルートハンドラをビルドできません。そこで CI はビルドの前に `src/app/api/**/route.ts(x)` を削除します。手順の詳細とローカルでの再現方法は [ARCHITECTURE.md](./ARCHITECTURE.md) の「Deployment」にあります。
-- **API**: Vercel にホスティングしています。静的サイトからは `NEXT_PUBLIC_API_URL` 経由で API を呼び出します。
-
-> `package.json` の `deploy` スクリプト（`gh-pages` ブランチへの手動 subtree push）は旧構成の名残で、現在の `next.config.mjs` では `out/` を生成しないため動作しません。デプロイは上記 CI を使用してください。
+GitHub Pages 版（静的エクスポート）は 2026-12-14 にやめました（#538）。
 
 ## コンポーネント設計：Atomic Design 採用
 

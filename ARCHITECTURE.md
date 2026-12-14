@@ -31,7 +31,7 @@ Furugen Island is a personal portfolio and blog website built with modern web te
 ### Live Site
 
 - **URL**: https://furugen-island.com/my_site
-- **Hosting**: GitHub Pages (static export) for the site, Vercel for the API
+- **Hosting**: Vercel for both the site and the API
 - **Base Path**: `/my_site`
 
 ---
@@ -748,12 +748,9 @@ animation: {
   "lint:prettier": "prettier --check .",
   "fix": "run-s fix:prettier fix:eslint",
   "fix:eslint": "npm run lint:eslint -- --fix",
-  "fix:prettier": "npm run lint:prettier -- --write",
-  "deploy": "npm run build && touch out/.nojekyll && git add -f out && git commit -m 'Deploy to GitHub Pages' && git push origin `git subtree split --prefix out master`:gh-pages --force"
+  "fix:prettier": "npm run lint:prettier -- --write"
 }
 ```
-
-> The `deploy` script is a legacy artifact: with `output: "export"` disabled in `next.config.mjs`, `next build` does not emit `out/`, so `touch out/.nojekyll` fails. The CI workflow below is the canonical deployment path.
 
 ### Next.js Configuration
 
@@ -778,25 +775,21 @@ animation: {
 | `SUPABASE_URL`              | Server              | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server              | Supabase auth        |
 
-`NEXT_PUBLIC_API_URL` is inlined at build time and points the static site at the API host. Its value differs per environment:
+`NEXT_PUBLIC_API_URL` is inlined at build time and points the pages at the API. Its value differs per environment:
 
-| Environment             | Value                                                                         | Source                         |
-| ----------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| Local (`npm run dev`)   | unset → code fallback (`http://localhost:3000/my_site/api` or `/my_site/api`) | `.env.local` (commented out)   |
-| Production              | `https://furugen-island.com/my_site/api`                                      | `.env.production`              |
-| CI (GitHub Pages build) | `https://my-site-nine-opal.vercel.app/my_site/api`                            | `.github/workflows/nextjs.yml` |
-| Docker                  | `/my_site/api`                                                                | `docker-compose.yml`           |
+| Environment           | Value                                                                         | Source                       |
+| --------------------- | ----------------------------------------------------------------------------- | ---------------------------- |
+| Local (`npm run dev`) | unset → code fallback (`http://localhost:3000/my_site/api` or `/my_site/api`) | `.env.local` (commented out) |
+| Production            | `https://furugen-island.com/my_site/api`                                      | `.env.production`            |
+| Docker                | `/my_site/api`                                                                | `docker-compose.yml`         |
 
 > `API_URL` is declared in `docker-compose.yml` only and is **not referenced anywhere in the source** (`process.env.API_URL` has zero usages); it has no effect on the running app.
 
 ### Deployment
 
-**Platform**: GitHub Pages (static site) + Vercel (API)
+**Platform**: Vercel (site and API)
 
-The site is split into two hosting targets:
-
-- **Static site**: deployed to GitHub Pages by CI.
-- **API**: hosted on Vercel; the static site reaches it via `NEXT_PUBLIC_API_URL`.
+A push to `main` makes Vercel deploy to production, served at https://furugen-island.com/my_site. The GitHub Pages static export was retired on 2026-12-14 (#538), together with `.github/workflows/nextjs.yml` and the `deploy` script.
 
 **vercel.json** configures a redirect and `git.deploymentEnabled` (not a framework preset):
 
@@ -815,37 +808,6 @@ The site is split into two hosting targets:
 ```
 
 `git.deploymentEnabled` stops Vercel from creating deployments for `dependabot/**` and `feat/issue-*-overnight` branches (Issue #318). Their preview deployments filled the free Deployment Storage quota, and nobody uses them: overnight PRs are checked by the local gate (`npm ci` and `npm run build`) before merge. Vercel deploys every branch not listed, so `main` production deploys and other previews stay on. The keys use minimatch syntax; see https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled.
-
-**Canonical build & deploy (`.github/workflows/nextjs.yml`)**:
-
-1. Triggered by a push to `main` (or manual `workflow_dispatch`).
-2. `actions/configure-pages` injects `output: export` (via `static_site_generator: next`) so the build produces a static export — `next.config.mjs` keeps `output: "export"` commented out and relies on this.
-3. `NEXT_PUBLIC_API_URL` is set to the Vercel API URL.
-4. The step `Exclude API route handlers from static export` deletes every route handler before the build:
-   ```bash
-   find src/app/api \( -name 'route.tsx' -o -name 'route.ts' \) -delete
-   ```
-   `output: export` cannot build `force-dynamic` or request-dependent route handlers (it stops with `export const dynamic = "force-dynamic" on page "/api/og-fetch" cannot be used with "output: export"`). The API runs on Vercel, so the static build does not need them.
-5. `next build` emits the static site to `out/` (no `out/api`).
-6. `actions/upload-pages-artifact` uploads `out/`, and `actions/deploy-pages` publishes it to GitHub Pages.
-
-The exclusion holds only while these rules hold:
-
-- Put dynamic route handlers only in `src/app/api/**/route.ts(x)`. A dynamic handler elsewhere survives the delete and breaks the Pages build.
-- A `force-static` route handler may live outside `src/app/api`. It survives the delete, and the Pages build writes its response to `out/` (for example, `src/app/(pages)/blog/search-index.json/route.ts` becomes `out/blog/search-index.json`).
-- Do not import a route file from a page or component. CI deletes it, so the import breaks the build.
-- Non-route modules under `src/app/api` stay in the build. For example, the blog pages and `src/app/sitemap.ts` import `src/app/api/utils/getPostData.tsx`, so it must keep working in a static build.
-
-**Reproducing the Pages build locally**:
-
-Run these steps in a separate worktree, not in your checkout. Steps 3 and 4 edit and delete tracked files, so running them in your checkout would destroy uncommitted changes to `src/app/api` and `next.config.mjs`. The worktree checks out `HEAD`, so commit what you want to test first.
-
-1. `git worktree add --detach ../my_site-pages-build HEAD`, then run steps 2–5 inside `../my_site-pages-build`.
-2. Run `npm ci` so `node_modules` matches the lock file. Stale dependencies can fail the build with type errors unrelated to the export.
-3. Uncomment `// output: "export",` in `next.config.mjs`.
-4. `find src/app/api \( -name 'route.tsx' -o -name 'route.ts' \) -delete`
-5. `npx next build`, then check that `out/` exists and `out/api` does not.
-6. From your checkout, run `git worktree remove --force ../my_site-pages-build`. The worktree has modified tracked files, so `git worktree remove` refuses without `--force`.
 
 The custom domain (`furugen-island.com`) is configured outside this repository (no `CNAME` file is tracked here).
 
