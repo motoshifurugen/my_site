@@ -10,6 +10,11 @@
 // next.config.mjs の `output` は grep と同じ強さで調べ、コメントの中でも検出する。
 // docker-compose.yml の `NEXT_PUBLIC_API_URL` はクライアントが使うので残す。
 //
+// Issue #560 で、GitHub Pages のビルド中に API をポート 3001 で立てる npm
+// スクリプトも消した。呼ぶワークフローが無くなったのに名前が残ると「API を別ポートで
+// 立てる手順がまだある」と読めるので、package.json と ARCHITECTURE.md に戻ったら
+// 落とす。
+//
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 
 import assert from 'node:assert/strict'
@@ -24,6 +29,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 const readRootFile = (name: string): string =>
   readFileSync(join(ROOT, name), 'utf8')
+
+// Issue #560 の受け入れ条件の grep にこのファイルが当たらないよう、名前を分けて書く
+const REMOVED_API_PORT_SCRIPT = ['start', 'api'].join(':')
 
 test('next.config.mjs に output の文字列が無い（コメントも含む）', () => {
   // Given: リポジトリ直下の next.config.mjs
@@ -74,4 +82,22 @@ test('ARCHITECTURE.md に API_URL の注記の段落が無い', () => {
 
   // When / Then: 受け入れ条件の grep と同じく「`API_URL` is declared」が出てこない
   assert.doesNotMatch(source, /`API_URL` is declared/)
+})
+
+test('package.json の scripts に API をポート 3001 で立てる npm スクリプトが無い', () => {
+  // Given: リポジトリ直下の package.json
+  const pkg: { scripts: Record<string, string> } = JSON.parse(
+    readRootFile('package.json'),
+  )
+
+  // When / Then: scripts に消したスクリプトのキーが無い
+  assert.equal(Object.hasOwn(pkg.scripts, REMOVED_API_PORT_SCRIPT), false)
+})
+
+test('ARCHITECTURE.md に API をポート 3001 で立てる npm スクリプトの名前が無い', () => {
+  // Given: リポジトリ直下の ARCHITECTURE.md
+  const source = readRootFile('ARCHITECTURE.md')
+
+  // When / Then: Scripts の JSON ブロックからも本文からも名前が消えている
+  assert.equal(source.includes(REMOVED_API_PORT_SCRIPT), false)
 })

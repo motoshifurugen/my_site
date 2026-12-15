@@ -741,7 +741,6 @@ animation: {
   "dev": "next dev",
   "build": "prettier --write \"src/**/*.{ts,tsx}\" && next build",
   "start": "next start",
-  "start:api": "next dev -p 3001",
   "test": "node --import tsx --test $(find src \\( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.test.mjs' \\))",
   "lint": "run-p -l -c --aggregate-output lint:*",
   "lint:eslint": "eslint . --max-warnings 0",
