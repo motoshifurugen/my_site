@@ -10,11 +10,15 @@
 //
 // tailwindcss/no-custom-classname を warn から error に上げたことも固定する（Issue #335）。
 //
+// src の下の .mjs を lint の対象に戻し、直下の設定ファイルだけを外していることも固定する
+// （Issue #562）。
+//
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 
 import { ESLint, type Linter } from 'eslint'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -257,5 +261,81 @@ test('eslint: #286 で直したファイルに 3 ルールの指摘が無い', a
       .map((message) => `${result.filePath}:${message.line} ${message.ruleId}`),
   )
   // Then
+  assert.deepEqual(reported, [])
+})
+
+// `find src -name '*.mjs'` と同じ一覧。.mjs が増えても自動で対象に入る。
+const SRC_MJS_FILES = readdirSync(join(ROOT, 'src'), {
+  recursive: true,
+  encoding: 'utf8',
+})
+  .filter((entry) => entry.endsWith('.mjs'))
+  .map((entry) => join('src', entry))
+  .sort()
+
+const ROOT_CONFIG_FILES = [
+  'eslint.config.mjs',
+  'next.config.mjs',
+  'postcss.config.mjs',
+]
+
+// 直下の設定ファイルと同じ名前を src の下に置いた仮のパス。ファイルは作らない。
+const NESTED_CONFIG_NAME_PROBES = ROOT_CONFIG_FILES.map((name) =>
+  join('src', 'app', '__IgnoreProbe__', name),
+)
+
+const ignoredAmong = async (files: readonly string[]): Promise<string[]> => {
+  const flags = await Promise.all(
+    files.map((file) => eslint.isPathIgnored(file)),
+  )
+  return files.filter((_, index) => flags[index])
+}
+
+test('eslint: src の下の .mjs の一覧に Issue #562 の route.test.mjs が入っている', () => {
+  // Given/When: SRC_MJS_FILES
+  // Then: 走査が空振りして下のテストが素通りすることがない
+  assert.ok(SRC_MJS_FILES.includes('src/app/api/tanka/route.test.mjs'))
+})
+
+test('eslint: src/app/api/tanka/route.test.mjs は ignore されない', async () => {
+  // Given/When
+  const ignored = await eslint.isPathIgnored('src/app/api/tanka/route.test.mjs')
+  // Then
+  assert.equal(ignored, false)
+})
+
+test('eslint: src の下の .mjs はどれも ignore されない', async () => {
+  // Given/When
+  const ignored = await ignoredAmong(SRC_MJS_FILES)
+  // Then
+  assert.deepEqual(ignored, [])
+})
+
+for (const file of ROOT_CONFIG_FILES) {
+  test(`eslint: 直下の ${file} は ignore される`, async () => {
+    // Given/When
+    const ignored = await eslint.isPathIgnored(file)
+    // Then
+    assert.equal(ignored, true)
+  })
+}
+
+test('eslint: 直下の設定ファイルと同じ名前でも src の下なら ignore されない', async () => {
+  // Given/When
+  const ignored = await ignoredAmong(NESTED_CONFIG_NAME_PROBES)
+  // Then: 外すのは直下の設定ファイルだけ
+  assert.deepEqual(ignored, [])
+})
+
+test('eslint: src の下の .mjs に error も warning も無い', async () => {
+  // Given/When
+  const results = await eslint.lintFiles(SRC_MJS_FILES)
+  const reported = results.flatMap((result) =>
+    result.messages.map(
+      (message) =>
+        `${result.filePath}:${message.line} ${message.ruleId} ${message.message}`,
+    ),
+  )
+  // Then: `eslint --max-warnings 0` が通る。ignore の warning もここで拾う
   assert.deepEqual(reported, [])
 })
