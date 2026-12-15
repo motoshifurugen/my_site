@@ -783,8 +783,6 @@ animation: {
 | Production            | `https://furugen-island.com/my_site/api`                                      | `.env.production`            |
 | Docker                | `/my_site/api`                                                                | `docker-compose.yml`         |
 
-> `API_URL` is declared in `docker-compose.yml` only and is **not referenced anywhere in the source** (`process.env.API_URL` has zero usages); it has no effect on the running app.
-
 ### Deployment
 
 **Platform**: Vercel (site and API)
