@@ -6,11 +6,9 @@
 // route は params を Promise<{ slug: string }> と型付けし、`const { slug } = await params` で
 // 受け取る。
 //
-// route を import して呼ぶ形にはしない。CI の Pages ビルドは next build の前に
-// src/app/api/**/route.ts(x) を消し、next build は tsconfig の include（**/*.ts）にある
-// このテストも型検査する。route を import すると、消えたモジュールを探して Pages ビルドが落ちる。
-// だから page.seo.test.ts と同じく、ソースの静的検査で契約を固定する。空白・改行・末尾カンマは
-// Prettier の整形で変わりうるので、比較前に空白を取り除く。
+// page.seo.test.ts と同じく、route を import せずソースの静的検査で契約を固定する。
+// ビルド前に route を消していた旧 CI（#538 で廃止）に合わせた書き方を引き継いでいる。
+// 空白・改行・末尾カンマは Prettier の整形で変わりうるので、比較前に空白を取り除く。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 // 実装前は params を同期オブジェクトとして読むため RED、実装後に GREEN。

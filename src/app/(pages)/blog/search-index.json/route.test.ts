@@ -1,10 +1,9 @@
 // ブログ検索インデックスを JSON ファイルとして書き出す静的ルートハンドラ
 // （/blog/search-index.json / Issue #7 / TDD 先行）の契約を固定する単体テスト。
 //
-// - dynamic = 'force-static' を公開する。output: export のビルドでも事前レンダリングされ、
-//   out/blog/search-index.json として出力される
+// - dynamic = 'force-static' を公開し、ビルド時に書き出す
 // - GET は buildPostSearchIndex() の結果を JSON で返す
-// - CI の Pages ビルドは src/app/api/**/route.ts(x) を消すため、src/app/api の外に置く
+// - ArticleList が /blog/search-index.json を読むため、src/app/api の外に置く
 // - slug の動的セグメント [slug] と重ならない（isValidSlug は '.' を許さない）
 //
 // NextResponse.json は node（node --import tsx）上でも動くので、route を直接 import して呼ぶ。
@@ -44,7 +43,7 @@ test('search-index.json: GET の本文は buildPostSearchIndex() の結果と等
   assert.deepEqual(body, expected)
 })
 
-test('search-index.json: Pages ビルドで消されないよう src/app/api の外に置く', () => {
+test('search-index.json: /blog/search-index.json で配信するよう src/app/api の外に置く', () => {
   // Given: このテストと同じフォルダにある route.ts
   const routeDir = path.dirname(fileURLToPath(import.meta.url))
   const apiDir = path.resolve(process.cwd(), 'src', 'app', 'api')

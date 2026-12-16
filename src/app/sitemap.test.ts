@@ -1,8 +1,7 @@
 // sitemap.xml を生成する metadata ルートの route segment config を固定する単体テスト
 // （Issue #173 / TDD 先行）。
 //
-// Next 16 の output: export（CI の GitHub Pages ビルド）では、sitemap.ts が
-// dynamic = 'force-static' を公開していないとページデータの収集で止まる。
+// sitemap.ts は dynamic = 'force-static' を公開し、ビルド時に sitemap.xml を書き出す。
 // robots.ts と blog/search-index.json/route.ts も同じ書き方をとる。
 //
 // Issue #464 で sitemap() の戻り値（URL の並びと記事の lastModified）も固定する。
@@ -19,7 +18,7 @@ import * as sitemapRoute from './sitemap'
 
 const sitemap = sitemapRoute.default
 
-test('sitemap: dynamic を force-static にして、output: export のビルドで書き出す', () => {
+test('sitemap: dynamic を force-static にして、ビルド時に書き出す', () => {
   // Given/When: sitemap.ts が公開する route segment config
   // Then: ビルド時に静的な sitemap.xml として書き出される
   assert.equal(sitemapRoute.dynamic, 'force-static')

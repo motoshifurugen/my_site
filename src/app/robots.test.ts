@@ -16,9 +16,9 @@ import * as robotsRoute from './robots'
 
 const robots = robotsRoute.default
 
-test('robots: dynamic を force-static にして、output: export のビルドで書き出す', () => {
+test('robots: dynamic を force-static にして、ビルド時に書き出す', () => {
   // Given/When: robots.ts が公開する route segment config
-  // Then: Next 16 の output: export では、これがないとページデータの収集で止まる（Issue #173）
+  // Then: リクエストごとに作らず、ビルド時に robots.txt を書き出す
   assert.equal(robotsRoute.dynamic, 'force-static')
 })
 

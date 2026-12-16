@@ -1,8 +1,8 @@
 import { renderArticleOgImage } from '../ogImageRender'
 import { getBlogArticle } from '../page.server'
 
-// output: export ではビルド時に out/blog/{slug}/og.png として書き出す。
-// Pages 向けビルドは src/app/api の route を消すため、この route は api の外に置く。
+// ビルド時に記事ごとの画像を書き出す。記事ページ（/blog/{slug}）の下の /blog/{slug}/og.png で
+// 配信するため、src/app/api ではなく blog の下に置く。
 export const dynamic = 'force-static'
 export const dynamicParams = false
 

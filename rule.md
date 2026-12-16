@@ -423,7 +423,7 @@ export const getBlogArticle = async (slug: string) => {
 
 ### Client-Side Fetching
 
-The site and the API both run on Vercel. Client components call the API through `NEXT_PUBLIC_API_URL`.
+The API runs on Vercel under the basePath, at `/my_site/api`. A relative path such as `/api/likes` skips the basePath and does not reach it. Call the API through `NEXT_PUBLIC_API_URL`.
 
 ```typescript
 // src/app/components/molecules/LikeButton.tsx (abridged)

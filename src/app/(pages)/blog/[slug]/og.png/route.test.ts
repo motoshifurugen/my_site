@@ -1,15 +1,15 @@
 // 記事ごとの OG 画像を PNG で書き出す静的ルートハンドラ（/blog/{slug}/og.png / Issue #250 /
 // TDD 先行）の契約を固定するテスト。
 //
-// - dynamic = 'force-static'、dynamicParams = false を公開する。output: export のビルドで
-//   out/blog/{slug}/og.png として書き出す（拡張子 .png が付き、Pages が image/png で配信する）
+// - dynamic = 'force-static'、dynamicParams = false を公開する。ビルド時に公開記事の分だけ
+//   画像を書き出し、ほかの slug では作らない
 // - generateStaticParams を ../page.server から再 export する。route handler は自分のファイルが
 //   export したものしか使わないため、page.tsx の export だけでは足りない
 // - GET は記事のタイトルから 1200×630 の PNG を返す
 // - フォントは手元（node_modules）から読み、タイトルの絵文字は画像に入れない。
 //   どちらかが欠けると next/og がビルド中に Google Fonts / jsdelivr へ fetch する
-// - CI の Pages ビルドは src/app/api/**/route.ts(x) を消すため、src/app/api の外に置く
-// - route ファイルは page やコンポーネントから import しない（CLAUDE.md の Deployment 節）
+// - /blog/{slug}/og.png で配信するため、src/app/api の外に置く
+// - route ファイルは page やコンポーネントから import しない（依存の向きは route → page.server）
 //
 // next/og は node（node --import tsx）でも PNG を描けるので、search-index.json/route.test.ts と
 // 同じく route を直接 import して呼ぶ。route → page.server → getPostData → ogImageRender の
@@ -156,7 +156,7 @@ test('og.png: 存在しない slug では既定の画像に逃げず、失敗す
 
 // --- 置き場所と依存の向き ---
 
-test('og.png: Pages ビルドで消されないよう src/app/api の外に置く', () => {
+test('og.png: /blog/{slug}/og.png で配信するよう src/app/api の外に置く', () => {
   // Given: このテストと同じフォルダにある route.tsx
   const routeDir = path.dirname(fileURLToPath(import.meta.url))
   const apiDir = path.resolve(process.cwd(), 'src', 'app', 'api')
@@ -184,6 +184,6 @@ test('og.png: route ファイルをほかのソースから import しない', (
   const importers = files.filter((file) =>
     /from\s+['"][^'"]*og\.png\/route['"]/.test(readFileSync(file, 'utf8')),
   )
-  // Then: Pages ビルドの route 削除や依存の向きを崩さない
+  // Then: 依存の向き（route → page.server）を崩さない
   assert.deepEqual(importers, [])
 })
