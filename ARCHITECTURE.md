@@ -741,7 +741,6 @@ animation: {
   "dev": "next dev",
   "build": "prettier --write \"src/**/*.{ts,tsx}\" && next build",
   "start": "next start",
-  "start:api": "next dev -p 3001",
   "test": "node --import tsx --test $(find src \\( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.test.mjs' \\))",
   "lint": "run-p -l -c --aggregate-output lint:*",
   "lint:eslint": "eslint . --max-warnings 0",
@@ -782,8 +781,6 @@ animation: {
 | Local (`npm run dev`) | unset → code fallback (`http://localhost:3000/my_site/api` or `/my_site/api`) | `.env.local` (commented out) |
 | Production            | `https://furugen-island.com/my_site/api`                                      | `.env.production`            |
 | Docker                | `/my_site/api`                                                                | `docker-compose.yml`         |
-
-> `API_URL` is declared in `docker-compose.yml` only and is **not referenced anywhere in the source** (`process.env.API_URL` has zero usages); it has no effect on the running app.
 
 ### Deployment
 

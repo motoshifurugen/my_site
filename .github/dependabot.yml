@@ -17,6 +17,12 @@ updates:
       fortawesome:
         patterns:
           - '@fortawesome/*'
+      # @fontsource は同じ日に各パッケージのパッチ更新が出て PR が 4 本に割れたため（#545〜#548）
+      # 1 PR に束ねる
+      fontsource:
+        patterns:
+          - '@fontsource/*'
+          - '@fontsource-variable/*'
     ignore:
       # major アップグレード（Next.js 16 系等）は破壊的変更を伴うため
       # 個別 Issue で計画的に対応する（Dependabot の自動 major PR は抑制）
