@@ -34,6 +34,7 @@ export default function LanguageSwitcher() {
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -51,6 +52,7 @@ export default function LanguageSwitcher() {
               <button
                 key={lang}
                 onClick={() => handleLanguageChange(lang)}
+                aria-pressed={locale === lang}
                 className={`block w-full px-4 py-2 text-right text-sm transition-colors dark:hover:bg-night-gray md:text-center ${
                   locale === lang
                     ? 'font-medium dark:bg-night-gray dark:text-night-white'
