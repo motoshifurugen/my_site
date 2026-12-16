@@ -78,5 +78,10 @@ for (const { file, source } of sketches) {
 test('p5 は Node では import できない（ssr: false が要る理由）', async () => {
   // Given/When: サーバーと同じ Node 環境で p5 を読み込む
   // Then: ブラウザの API を参照して失敗する。成功するようになったら ssr: false の理由を見直す
-  await assert.rejects(import('p5'), /is not defined/)
+  // Node 20 は navigator、Node 22 以上は document 待ちで落ち、メッセージが違うので文言は見ない。
+  // p5 が入っていないときの ERR_MODULE_NOT_FOUND では通さない
+  await assert.rejects(
+    import('p5'),
+    (error: NodeJS.ErrnoException) => error.code !== 'ERR_MODULE_NOT_FOUND',
+  )
 })
