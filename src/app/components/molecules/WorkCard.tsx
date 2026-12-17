@@ -1,8 +1,7 @@
 import Image from 'next/image'
 import { ReactElement } from 'react'
-import nextConfig from '../../../../next.config.mjs'
+import { BASE_PATH } from '../../../config/basePath'
 import Chip from '../atoms/Chip'
-const BASE_PATH = nextConfig.basePath || ''
 
 interface WorkCardProps {
   src: string

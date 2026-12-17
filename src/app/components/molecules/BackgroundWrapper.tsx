@@ -5,8 +5,7 @@ import SketchCloud from '@/app/components/atoms/SketchCloud'
 import SketchNight from '@/app/components/atoms/SketchNight'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
-import nextConfig from '../../../../next.config.mjs'
-const BASE_PATH = nextConfig.basePath || ''
+import { BASE_PATH } from '../../../config/basePath'
 
 // p5 の背景は PC 幅（Tailwind の md 以上）だけで描く。モバイルは CSS の雲と星を使う。
 const DESKTOP_QUERY = '(min-width: 768px)'

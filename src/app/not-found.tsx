@@ -1,8 +1,7 @@
 'use client'
 
-import nextConfig from '../../next.config.mjs'
+import { BASE_PATH } from '../config/basePath'
 import MaintenanceTemplate from './components/templates/MaintenanceTemplate'
-const BASE_PATH = nextConfig.basePath || ''
 
 export default function NotFound() {
   return (

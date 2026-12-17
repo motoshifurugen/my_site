@@ -8,9 +8,7 @@ import Header from '@/app/components/templates/Header'
 import { I18nProvider } from '@/i18n'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
-import nextConfig from '../../../../next.config.mjs'
-
-const BASE_PATH = nextConfig.basePath || ''
+import { BASE_PATH } from '../../../config/basePath'
 
 const ClientWrapper: React.FC<{ children: React.ReactNode }> = ({
   children,

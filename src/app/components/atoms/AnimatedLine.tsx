@@ -1,7 +1,6 @@
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef } from 'react'
-import nextConfig from '../../../../next.config.mjs'
-const BASE_PATH = nextConfig.basePath || ''
+import { BASE_PATH } from '../../../config/basePath'
 
 const AnimatedLine: React.FC = () => {
   const pathname = usePathname()

@@ -1,10 +1,8 @@
 'use client'
 
 import React from 'react'
-import nextConfig from '../../../../next.config.mjs'
+import { BASE_PATH } from '../../../config/basePath'
 import PageFace from '../organisms/PageFace'
-
-const BASE_PATH = nextConfig.basePath || ''
 
 interface ErrorViewProps {
   title: string

@@ -1,11 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import nextConfig from '../../../next.config.mjs'
+import { BASE_PATH } from '../../config/basePath'
 import { useI18n } from '../../i18n'
 import LangToggle from './LangToggle'
-
-const BASE_PATH = nextConfig.basePath || ''
 
 const CONTACT_EMAIL = 'furugenmotoshig@gmail.com'
 const OPERATOR_NAME = 'Furugen Island'
