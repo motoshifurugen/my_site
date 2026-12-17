@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import { ReactNode } from 'react'
-import nextConfig from '../../../../next.config.mjs'
-const BASE_PATH = nextConfig.basePath || ''
+import { BASE_PATH } from '../../../config/basePath'
 
 interface ArticleProps {
   title: string

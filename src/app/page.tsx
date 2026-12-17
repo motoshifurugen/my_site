@@ -3,11 +3,10 @@
 import MessageBoard from '@/app/components/organisms/MessageBoard'
 import { useI18n } from '@/i18n'
 import Image from 'next/image'
-import nextConfig from '../../next.config.mjs'
+import { BASE_PATH } from '../config/basePath'
 import MainMessage from './components/atoms/MainMessage'
 import TitleAnimation from './components/atoms/TitleAnimation'
 import TextArrowLinkButton from './components/molecules/TextArrowLinkButton'
-const BASE_PATH = nextConfig.basePath || ''
 
 export default function Home() {
   const { t } = useI18n()

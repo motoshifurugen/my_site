@@ -11,9 +11,7 @@ import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import nextConfig from '../../../../next.config.mjs'
-
-const BASE_PATH = nextConfig.basePath || ''
+import { BASE_PATH } from '../../../config/basePath'
 
 const Header = () => {
   const { t } = useI18n()

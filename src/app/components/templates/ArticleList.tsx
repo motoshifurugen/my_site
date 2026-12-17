@@ -17,9 +17,8 @@ import { PostMeta } from '@/types/posts'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { Suspense, useState } from 'react'
 import { FiRefreshCw } from 'react-icons/fi'
-import nextConfig from '../../../../next.config.mjs'
+import { BASE_PATH } from '../../../config/basePath'
 
-const BASE_PATH = nextConfig.basePath || ''
 const public_flag = true
 
 interface ArticleListProps {

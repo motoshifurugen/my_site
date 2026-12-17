@@ -4,11 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FaGithub } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
-import nextConfig from '../../../../next.config.mjs'
+import { BASE_PATH } from '../../../config/basePath'
 import { externalLinks } from '../../../config/links'
 import { useI18n } from '../../../i18n/context'
-
-const BASE_PATH = nextConfig.basePath || ''
 
 const ProfileCard = () => {
   const { t } = useI18n()
