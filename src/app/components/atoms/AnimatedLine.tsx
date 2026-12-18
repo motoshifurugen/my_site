@@ -1,10 +1,10 @@
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef } from 'react'
-import { BASE_PATH } from '../../../config/basePath'
+import { isRootPathname } from '../../../config/basePath'
 
 const AnimatedLine: React.FC = () => {
   const pathname = usePathname()
-  const isRootPath = pathname === `${BASE_PATH}/` || pathname === '/'
+  const isRootPath = isRootPathname(pathname)
   const lineRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

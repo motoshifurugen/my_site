@@ -11,7 +11,7 @@ import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { BASE_PATH } from '../../../config/basePath'
+import { isRootPathname } from '../../../config/basePath'
 
 const Header = () => {
   const { t } = useI18n()
@@ -19,7 +19,7 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleMenu = () => setMenuOpen(!menuOpen)
   const pathname = usePathname()
-  const isMainPage = pathname === `${BASE_PATH}/` || pathname === '/'
+  const isMainPage = isRootPathname(pathname)
 
   // ヘッダーリンク（国際化対応）
   const links = [
