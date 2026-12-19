@@ -9,6 +9,9 @@ interface TankaLikeButtonProps {
   initialLikeCount?: number
 }
 
+// /api/tanka-likes の GET・POST が返す項目のうち、このボタンが読むもの
+type TankaLikeResponse = { likeCount: number; isLiked: boolean }
+
 const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
   tweetId,
   initialLiked = false,
@@ -27,7 +30,7 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
         )
 
         if (response.ok) {
-          const data = await response.json()
+          const data: TankaLikeResponse = await response.json()
           setLikeCount(data.likeCount)
           setIsLiked(data.isLiked)
         }
@@ -53,7 +56,7 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
       })
 
       if (response.ok) {
-        const data = await response.json()
+        const data: TankaLikeResponse = await response.json()
         setLikeCount(data.likeCount)
         setIsLiked(data.isLiked)
       } else {
