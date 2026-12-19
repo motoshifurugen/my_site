@@ -48,7 +48,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
         )
 
         if (response.ok) {
-          const data = await response.json()
+          const data: { likeCount: number } = await response.json()
           setLikeCount(data.likeCount)
         }
       } catch (error) {
@@ -76,7 +76,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
       })
 
       if (response.ok) {
-        const data = await response.json()
+        const data: { likeCount: number } = await response.json()
         setLikeCount(data.likeCount)
         setIsLiked(newLikedState)
       } else {
