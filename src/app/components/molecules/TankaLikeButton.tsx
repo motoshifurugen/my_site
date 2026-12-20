@@ -1,5 +1,6 @@
 'use client'
 
+import { BASE_PATH } from '@/config/basePath'
 import { Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -26,7 +27,7 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
     const fetchLikeInfo = async () => {
       try {
         const response = await fetch(
-          `/my_site/api/tanka-likes?tweetId=${tweetId}`,
+          `${BASE_PATH}/api/tanka-likes?tweetId=${tweetId}`,
         )
 
         if (response.ok) {
@@ -49,7 +50,7 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
       setIsAnimating(true)
       const newLikedState = !isLiked
 
-      const response = await fetch('/my_site/api/tanka-likes', {
+      const response = await fetch(`${BASE_PATH}/api/tanka-likes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tweetId: tweetId, liked: newLikedState }),

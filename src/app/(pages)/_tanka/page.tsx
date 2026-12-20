@@ -1,5 +1,6 @@
 'use client'
 
+import { BASE_PATH } from '@/config/basePath'
 import type { TankaData, TankaResponse } from '@/types/tanka'
 import { motion } from 'framer-motion'
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
@@ -26,7 +27,7 @@ const loadTankaPage = async (page: number): Promise<TankaResponse> => {
   }
 
   const response = await fetch(
-    `/my_site/api/tanka?page=${page}&limit=${TANKA_PAGE_LIMIT}`,
+    `${BASE_PATH}/api/tanka?page=${page}&limit=${TANKA_PAGE_LIMIT}`,
     {
       headers: {
         'Cache-Control': 'max-age=300', // ブラウザキャッシュも5分

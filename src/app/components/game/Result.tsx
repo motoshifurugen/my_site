@@ -1,5 +1,6 @@
 import useStore from '@/app/components/game/stores/game'
 import { resolveHighScore } from '@/app/components/game/utilities/resolveHighScore'
+import { BASE_PATH } from '@/config/basePath'
 import { useEffect, useState } from 'react'
 import './Result.css'
 
@@ -24,7 +25,7 @@ function GameOverPanel({ score, reset }: GameOverPanelProps) {
   const [isNewRecord, setIsNewRecord] = useState(false)
   const [loading, setLoading] = useState(true)
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || '/my_site/api'
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || `${BASE_PATH}/api`
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
