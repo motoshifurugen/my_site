@@ -145,18 +145,24 @@ export default function Component({ title, children }: ComponentProps) {
 ### Custom Hooks
 
 ```typescript
-// File: src/app/hooks/useLikeCount.ts
-export const useLikeCount = (articleId: string) => {
-  const [count, setCount] = useState(0)
-  const [loading, setLoading] = useState(true)
+// File: src/app/hooks/useLikeCounts.ts (abridged)
+export const useLikeCounts = (slugs: string[]): Record<string, number> => {
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({})
+  const slugsKey = slugs.join(',')
 
   useEffect(() => {
-    fetchLikeCount(articleId)
-      .then(setCount)
-      .finally(() => setLoading(false))
-  }, [articleId])
+    if (slugsKey === '') {
+      return
+    }
 
-  return { count, loading }
+    fetchLikeCounts(slugsKey.split(',')).then((likes) => {
+      if (likes !== null) {
+        setLikeCounts(likes)
+      }
+    })
+  }, [slugsKey])
+
+  return likeCounts
 }
 ```
 
@@ -455,7 +461,7 @@ useEffect(() => {
 | Type       | Convention            | Example                     |
 | ---------- | --------------------- | --------------------------- |
 | Component  | PascalCase            | `BlogCard.tsx`              |
-| Hook       | camelCase with `use`  | `useLikeCount.ts`           |
+| Hook       | camelCase with `use`  | `useLikeCounts.ts`          |
 | Utility    | camelCase             | `formatDate.ts`             |
 | Type file  | camelCase             | `posts.ts`                  |
 | CSS Module | PascalCase.module.css | `ArticleContent.module.css` |

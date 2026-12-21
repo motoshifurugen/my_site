@@ -106,7 +106,7 @@ This project follows **Atomic Design** methodology:
 ### File Naming
 
 - Components: PascalCase (`BlogCard.tsx`)
-- Hooks: camelCase with `use` prefix (`useLikeCount.ts`)
+- Hooks: camelCase with `use` prefix (`useLikeCounts.ts`)
 - Utils: camelCase (`formatDate.ts`)
 
 ## Environment Variables
