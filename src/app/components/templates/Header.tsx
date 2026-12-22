@@ -73,6 +73,7 @@ const Header = () => {
             <button
               className="flex size-12 items-center justify-center rounded-full bg-white text-2xl text-main-black dark:bg-night-black dark:text-night-white"
               onClick={toggleMenu}
+              aria-expanded={menuOpen}
               aria-label={
                 menuOpen ? t.navigation.closeMenu : t.navigation.toggleMenu
               }

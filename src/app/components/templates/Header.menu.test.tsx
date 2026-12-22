@@ -213,3 +213,13 @@ test('Header: 項目のフェードは reduced-motion で無効化される（mo
     'motion-reduce:transition-none を含む',
   )
 })
+
+test('Header: ハンバーガーボタンは閉じた状態を aria-expanded="false" で伝える', () => {
+  // Given/When: 初期状態（menuOpen=false）で描画する
+  const html = render()
+  // Then: 読み上げでメニューが閉じていると伝わる
+  assert.ok(
+    html.includes('aria-expanded="false"'),
+    'aria-expanded="false" を含む',
+  )
+})
