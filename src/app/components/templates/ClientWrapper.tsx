@@ -21,7 +21,9 @@ const ClientWrapper: React.FC<{ children: React.ReactNode }> = ({
     pathname?.startsWith(`${BASE_PATH}/my-kitchen/privacy`) ||
     pathname?.startsWith('/my-kitchen/privacy') ||
     pathname?.startsWith(`${BASE_PATH}/hugmi/privacy`) ||
-    pathname?.startsWith('/hugmi/privacy')
+    pathname?.startsWith('/hugmi/privacy') ||
+    pathname?.startsWith(`${BASE_PATH}/ng-word-checker/privacy`) ||
+    pathname?.startsWith('/ng-word-checker/privacy')
   const isTermsPage =
     pathname?.startsWith(`${BASE_PATH}/my-kitchen/terms`) ||
     pathname?.startsWith('/my-kitchen/terms')
