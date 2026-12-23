@@ -1,32 +1,32 @@
 import { getAllPosts } from '@/app/api/utils/getPostData'
+import { SITE_URL, articleUrl } from '@/config/site'
 import { MetadataRoute } from 'next'
 
 // リクエストごとに作らず、ビルド時に sitemap.xml として書き出す。
 export const dynamic = 'force-static'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://furugen-island.com/my_site'
   const currentDate = new Date().toISOString()
 
   const defaultPages: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}/`,
+      url: `${SITE_URL}/`,
       lastModified: currentDate,
     },
     {
-      url: `${baseUrl}/profile`,
+      url: `${SITE_URL}/profile`,
       lastModified: currentDate,
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${SITE_URL}/blog`,
       lastModified: currentDate,
     },
     {
-      url: `${baseUrl}/skills`,
+      url: `${SITE_URL}/skills`,
       lastModified: currentDate,
     },
     {
-      url: `${baseUrl}/contact`,
+      url: `${SITE_URL}/contact`,
       lastModified: currentDate,
     },
   ]
@@ -34,14 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getAllPosts()
 
   const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+    url: articleUrl(post.slug),
     lastModified: post.date ? new Date(post.date).toISOString() : currentDate,
   }))
 
   // 台所図鑑の紹介ページ（検索から入る人向け）。記事の後ろに置き、先頭5件と記事の並びは変えない。
   const appPages: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}/mykitchen-free-trial`,
+      url: `${SITE_URL}/mykitchen-free-trial`,
       lastModified: currentDate,
     },
   ]
