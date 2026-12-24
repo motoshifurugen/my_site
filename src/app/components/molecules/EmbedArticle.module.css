@@ -1,5 +1,4 @@
 .embedArticle_container {
-  border: 0.5px solid rgba(92, 147, 187, 0.5);
   border-radius: theme("borderRadius.surface");
   overflow: hidden;
   margin: 1em 0;
@@ -19,12 +18,17 @@
   transition-property: all;
   color: rgba(0, 0, 0, 0.82);
   text-decoration: none;
-  background: #fff;
+  background: theme("colors.main-white");
   word-break: break-all;
 }
 
+/* README の面の分け方: 引用の灰色の面の上では、白にして分ける */
+blockquote .embedArticleCard_link {
+  background: theme("colors.white");
+}
+
 .embedArticleCard_link:hover {
-  background: rgba(246, 246, 246, 0.8);
+  background: theme("colors.teal.50");
 }
 
 .embedArticle_main {

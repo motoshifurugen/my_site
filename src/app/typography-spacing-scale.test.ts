@@ -108,14 +108,17 @@ test('BlogGrid: カードの間を縦横とも gap-6（24px）にし、前の ga
 // カード・パネルのモバイル内側 padding を p-5/px-4 下限へ引き上げ、
 // 文字が枠に接近する p-2/px-2（8px）を残さない。
 // ------------------------------------------------------------------
-test('ArticleContent: ブログ本文カードのモバイル p-2 を p-6 へ引き上げる', () => {
+test('ArticleContent: ブログ本文カードのモバイルの左右 padding を px-5（20px）にする', () => {
   // Given/When: 記事本文テンプレートを読む
   const source = read('components/templates/ArticleContent.tsx')
-  // Then: モバイルの内側 padding は p-6（24px, 20px 以上）にする（#232 で p-5→p-6 へ再引き上げ）
-  assert.ok(hasBareClass(source, 'p-6'), 'p-6 を含む')
-  // Then: 窮屈な p-2（8px）・中途半端な p-5 は残さない（md:p-10 は別クラスのため影響なし）
+  // Then: モバイルの左右は px-5（20px）、上は pt-6（24px）にする（#585 で面を画面の端まで広げ、
+  //       左右 20px にした。390 幅で本文 350px）
+  assert.ok(hasBareClass(source, 'px-5'), 'px-5 を含む')
+  assert.ok(hasBareClass(source, 'pt-6'), 'pt-6 を含む')
+  // Then: 窮屈な p-2（8px）・中途半端な p-5、#232 の素の p-6 は残さない（md:p-10・sm:px-6 は別クラス）
   assert.ok(!hasBareClass(source, 'p-2'), 'p-2 を含まない')
   assert.ok(!hasBareClass(source, 'p-5'), 'p-5 を含まない')
+  assert.ok(!hasBareClass(source, 'p-6'), 'p-6 を含まない')
 })
 
 test('MessageBoard: top パネルのモバイル padding を 16px（p-4）以上に保つ', () => {

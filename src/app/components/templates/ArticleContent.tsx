@@ -77,9 +77,10 @@ const ArticleContent: React.FC<ArticleContentProps> = ({
   SidebarComponents,
 }) => {
   return (
-    <div className="mb-10 flex min-h-screen w-full max-w-screen-lg justify-start md:max-w-full">
+    // スマホでは page の section の px-4 を -mx-4 で打ち消し、記事の面を画面の端まで広げる
+    <div className="-mx-4 mb-10 flex min-h-screen max-w-screen-lg justify-start sm:mx-0 sm:w-full md:max-w-full">
       <div
-        className={`w-full max-w-full rounded-surface bg-white p-6 pb-12 text-main-black shadow-card dark:bg-night-gray dark:text-night-white md:p-10 xl:px-16 ${styles.articleContent}`}
+        className={`w-full max-w-full bg-white px-5 pb-12 pt-6 text-main-black dark:bg-night-gray dark:text-night-white sm:rounded-surface sm:px-6 sm:shadow-card md:p-10 xl:px-16 ${styles.articleContent}`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-main-black dark:text-night-white">
