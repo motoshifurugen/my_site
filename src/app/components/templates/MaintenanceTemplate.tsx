@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import React from 'react'
-import AnimatedLine from '../atoms/AnimatedLine'
 import PageFace from '../organisms/PageFace'
 
 interface MaintenanceTemplateProps {
@@ -17,8 +16,6 @@ const MaintenanceTemplate: React.FC<MaintenanceTemplateProps> = ({
       <section>
         <PageFace title={title} subtitle="" mainMessage={<></>} />
       </section>
-
-      <AnimatedLine />
 
       <section>
         <div className="flex w-full justify-center">

@@ -5,7 +5,6 @@ import type { TankaData, TankaResponse } from '@/types/tanka'
 import { motion } from 'framer-motion'
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../../i18n/context'
-import AnimatedLine from '../../components/atoms/AnimatedLine'
 import TankaSkeleton from '../../components/atoms/TankaSkeleton'
 import TankaCard from '../../components/molecules/TankaCard'
 import PageFace from '../../components/organisms/PageFace'
@@ -199,8 +198,6 @@ const TankaPage: React.FC = () => {
           <PageFace title={t.common.tanka} />
         </section>
 
-        <AnimatedLine />
-
         <section className="content-wrapper container mx-auto">
           {/* スケルトンローディング */}
           <div className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-8 px-6 md:grid-cols-2 md:gap-8 md:px-0 lg:grid-cols-3 lg:gap-12">
@@ -244,8 +241,6 @@ const TankaPage: React.FC = () => {
       <section className="content-wrapper container mx-auto">
         <PageFace title={t.common.tanka} />
       </section>
-
-      <AnimatedLine />
 
       <section className="content-wrapper container mx-auto">
         {tankaList.length === 0 ? (

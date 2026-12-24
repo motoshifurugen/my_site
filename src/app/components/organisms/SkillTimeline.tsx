@@ -12,7 +12,7 @@ const SkillTimeline: React.FC = () => {
   )
 
   return (
-    <div className="relative w-full border-l-4 border-gray p-4">
+    <div className="relative w-full border-l-2 border-gray p-4">
       <ChartHeader years={years} totalYears={totalYears} />
       {skills.map((skill, index) => (
         <ChartRow key={index} skill={skill} totalYears={totalYears} />

@@ -206,14 +206,21 @@ test('SubmitButton: ダーク文字は AA 合格の明色 text-teal-100 にす�
   assert.match(html, /\bdark:text-teal-100\b/, 'dark:text-teal-100 を含む')
 })
 
-test('SubmitButton: 送信ボタンと分かるアフォーダンス（境界か淡地）を残す', () => {
+// ── Issue #583 見た目の整理 2: 送信ボタンの薄い枠を消す（TDD 先行） ──
+// モック README「1. 罫線」は送信ボタンの枠を「消す（地の色で足りる）」とした。
+// ボタンだと分かる手がかりは淡い地色（bg-teal-50、上のテストで固定）だけにする。
+// 実装前は border border-teal/30・dark:border-night-teal/40 が残るため RED、実装後に GREEN。
+
+test('SubmitButton: 枠（border の幅・色）を持たない', () => {
   // Given/When: 送信ボタンを描画する
   const html = render()
-  // Then: 境界（border）か淡い地色（bg-teal-50）の少なくとも一方でボタンと識別できる
-  const hasBorder = /\bborder\b/.test(html)
-  const hasLightFill = /\bbg-teal-50\b/.test(html)
-  assert.ok(
-    hasBorder || hasLightFill,
-    'border か bg-teal-50 の少なくとも一方を含む',
-  )
+  const classAttr = /<button[^>]*\sclass="([^"]*)"/.exec(html)
+  assert.ok(classAttr, 'button に class がある')
+  // Then: ライト・ダーク・hover のどの variant にも border のクラスがない
+  const borderClasses = classAttr[1]
+    .split(/\s+/)
+    .filter((name) =>
+      /^border(-|$)/.test(name.slice(name.lastIndexOf(':') + 1)),
+    )
+  assert.deepEqual(borderClasses, [], 'border のクラスを含まない')
 })

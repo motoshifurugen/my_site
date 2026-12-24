@@ -4,7 +4,7 @@
 // not-found.tsx は 'use client' のファイルなのに metadata を export している。Next 16 では
 // これが原因で /_not-found のプリレンダーが `$$typeof` のエラーで止まり、ビルドが通らない。
 // この metadata は 14 系でも効いていなかった（404 の <title> はサイト既定）ので消す。
-// 'use client' は残す。外すと AnimatedLine の usePathname でビルドが落ちる。
+// 'use client' は残す。#173 の時点で外せなかった理由の AnimatedLine（usePathname）は #583 で消えた。
 //
 // not-found.tsx は CSS を import するテンプレートを読み込むので node test から import できない。
 // page.seo.test.ts と同じく、ソースの静的検査で契約を固定する。

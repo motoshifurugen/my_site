@@ -22,7 +22,7 @@ const InputText: React.FC<InputTextProps> = ({
         name={name}
         id={id}
         required={required}
-        className="mt-1 block w-full rounded-press border border-gray bg-white px-3 py-2 text-sm focus:border-main-black focus:outline-none dark:bg-main-white md:py-4 md:text-base"
+        className="mt-1 block w-full rounded-press bg-main-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-teal dark:focus:outline-night-teal md:py-4 md:text-base"
       />
     </div>
   )

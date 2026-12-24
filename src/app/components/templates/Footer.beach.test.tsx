@@ -9,8 +9,8 @@
 //
 // Footer は useI18n（@/i18n）に依存するため、既存 Footer.style.test.tsx と同様に実際の
 // I18nProvider でラップする。renderToStaticMarkup は useEffect を実行しないためロケールは
-// defaultLocale（ja）。next/link と、内部 AnimatedLine が使う next/navigation(usePathname) は
-// resolve フックでモックへ張り替える。next/link モックは href/className/target/rel を <a> へ写す。
+// defaultLocale（ja）。next/link は resolve フックでモックへ張り替える。
+// next/link モックは href/className/target/rel を <a> へ写す。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 // 実装前は旧コピーライト・Zenn/note 未追加・装飾未実装のため RED、実装後に GREEN。
@@ -27,10 +27,6 @@ const linkMock =
     "export default function Link(props){return React.createElement('a',{href:props.href,className:props.className,target:props.target,rel:props.rel},props.children)}",
   )
 
-const navMock =
-  'data:text/javascript,' +
-  encodeURIComponent("export function usePathname(){return '/'}")
-
 const resolveHook = `
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.endsWith('.css')) {
@@ -38,9 +34,6 @@ export async function resolve(specifier, context, nextResolve) {
   }
   if (specifier === 'next/link') {
     return { url: ${JSON.stringify(linkMock)}, shortCircuit: true }
-  }
-  if (specifier === 'next/navigation') {
-    return { url: ${JSON.stringify(navMock)}, shortCircuit: true }
   }
   return nextResolve(specifier, context)
 }

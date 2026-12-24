@@ -8,14 +8,14 @@ interface ChannelCardProps {
 }
 
 // 外部発信チャンネル（Zenn / note 等）への導線を 1 枚描画する汎用カード。
-// 記事一覧より主張しないよう、hover 浮き上がりを付けず border 主体の控えめな装飾にする（#229）。
+// 記事一覧より主張しないよう、hover 浮き上がりを付けず、枠線を使わない面だけの控えめな装飾にする（#229・#583）。
 const ChannelCard: React.FC<ChannelCardProps> = ({ href, icon, label }) => {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 rounded-surface border border-gray bg-white p-4 text-main-black transition-colors duration-300 hover:border-teal dark:border-night-gray dark:bg-night-gray dark:text-night-white dark:hover:border-night-teal"
+      className="flex items-center gap-3 rounded-surface bg-white p-4 text-main-black transition-colors duration-300 hover:bg-teal-50 dark:bg-night-gray dark:text-night-white dark:hover:bg-night-teal/20"
     >
       <span className="text-2xl" aria-hidden="true">
         {icon}
