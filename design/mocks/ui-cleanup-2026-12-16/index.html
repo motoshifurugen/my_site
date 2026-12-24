@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=390" />
+    <title>my_site 見た目の整理 案</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/noto-sans-jp/index.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/dm-sans/index.css" />
+    <link rel="stylesheet" href="mock.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="#4a4a4a" stroke-width="2.2" stroke-linecap="round" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="#4a4a4a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="#4a4a4a" stroke-width="2" fill="none" stroke-linejoin="round" /></symbol>
+    </svg>
+
+    <!-- トップ（空のヒーローの下） -->
+    <div class="screen" id="top">
+      <div class="page">
+        <p class="message">心の健康を支えるために、<br />画面の向こうに広がる世界へ、<br />想いをコードに込め、<br />日々挑戦を続ける、<br />なんくるないさ系エンジニア。</p>
+        <div class="arrow-link">
+          プロフィール
+          <span class="circle"
+            ><svg width="20" height="20"><use href="#arrow" /></svg
+          ></span>
+        </div>
+
+        <section class="news">
+          <h2>News</h2>
+          <ul>
+            <li>
+              <div class="meta">2026/09/06 <span class="tag orange">お知らせ</span></div>
+              <p class="body">作品集に新しい作品を追加しました。 <a>作品集</a></p>
+            </li>
+            <li>
+              <div class="meta">2025/08/20 <span class="tag orange">お知らせ</span></div>
+              <p class="body">言語切り替え（英語・日本語）を実装しました。</p>
+            </li>
+            <li>
+              <div class="meta">2025/04/22 <span class="tag teal">ブログ更新</span></div>
+              <p class="body">記事を追加しました。 <a>『Reactでポートフォリオサイトを作成する（4）』</a></p>
+            </li>
+            <li>
+              <div class="meta">2025/04/21 <span class="tag teal">ブログ更新</span></div>
+              <p class="body">記事を追加しました。</p>
+            </li>
+            <li>
+              <div class="meta">2025/04/01 <span class="tag orange">お知らせ</span></div>
+              <p class="body">ゲーム（クロッシーロード）画面を追加しました。 <a>Game</a></p>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ブログ一覧 -->
+    <div class="screen" id="blog">
+      <div class="header">
+        <span class="logo">Furugen Island</span
+        ><span class="menu-btn"
+          ><svg width="24" height="24"><use href="#menu" /></svg
+        ></span>
+      </div>
+      <div class="page">
+        <h1 class="page-title">ブログ</h1>
+        <div class="search">タイトル・タグ・本文で検索</div>
+        <p class="label">カテゴリ</p>
+        <div class="chips">
+          <span class="chip">ブログ (14)</span><span class="chip">React (4)</span><span class="chip">Next.js (4)</span><span class="chip">ポートフォリオ (4)</span><span class="chip">PHP (3)</span><span class="chip">環境構築 (2)</span><span class="chip">Vue.js (1)</span><span class="chip">短編小説 (1)</span><span class="chip">reCAPTCHA (1)</span
+          ><span class="chip">セキュリティ (1)</span><span class="chip">MySQL (1)</span><span class="chip">MAMP (1)</span>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <div class="row">
+              <span>2025-11-16</span
+              ><span
+                ><svg width="16" height="16" style="vertical-align: -3px"><use href="#heart" /></svg> 4</span
+              >
+            </div>
+            <p class="title">フィリピン留学メモ（13 / 16 weeks）</p>
+            <span class="tag orange">ブログ</span>
+          </div>
+          <div class="card">
+            <div class="row">
+              <span>2025-11-02</span
+              ><span
+                ><svg width="16" height="16" style="vertical-align: -3px"><use href="#heart" /></svg> 5</span
+              >
+            </div>
+            <p class="title">フィリピン留学メモ（11 / 16 weeks）</p>
+            <span class="tag orange">ブログ</span>
+          </div>
+          <div class="card">
+            <div class="row">
+              <span>2025-10-26</span
+              ><span
+                ><svg width="16" height="16" style="vertical-align: -3px"><use href="#heart" /></svg> 5</span
+              >
+            </div>
+            <p class="title">フィリピン留学メモ（10 / 16 weeks）</p>
+            <span class="tag orange">ブログ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 記事の頭 -->
+    <div class="screen" id="post">
+      <div class="header">
+        <span class="logo">Furugen Island</span
+        ><span class="menu-btn"
+          ><svg width="24" height="24"><use href="#menu" /></svg
+        ></span>
+      </div>
+      <article class="post">
+        <div class="row">
+          <span>2025-03-08</span
+          ><span
+            ><svg width="20" height="20" style="vertical-align: -4px"><use href="#heart" /></svg> 2</span
+          >
+        </div>
+        <h1>forEach内でasync awaitはなぜ使えないのか</h1>
+        <span class="tag teal">Vue.js</span>
+        <p>Vue.jsの関数forEach内でasync awaitを使用している処理がうまく動作していませんでした。<br />調べてみると、「forEachでasync awaitは使うな」ということを見たので、その理由を考えてみました。</p>
+        <h2>結論</h2>
+        <p><code class="i">forEach</code>内で<code class="i">async/await</code>を使用すると、<code class="i">await</code>が期待通りに機能せず、非同期処理が並列実行されます。そのため、処理の順序が保証されず、意図しない動作になる可能性があるため、「forEachでasync awaitは使うな」です。</p>
+        <h2>実行環境</h2>
+        <ul>
+          <li>Vue2</li>
+        </ul>
+        <h2>同期処理と非同期処理</h2>
+        <h3>同期処理とは</h3>
+        <p>同期処理は、コードが上から順番に実行され、前の処理が完了しない限り次の処理が実行されない仕組みです。</p>
+      </article>
+    </div>
+
+    <!-- 記事の中ほど（埋め込み・引用・コード） -->
+    <div class="screen" id="post-body">
+      <article class="post" style="padding-top: 24px">
+        <h3 style="margin-top: 0"><code class="i">Promise</code>とは</h3>
+        <p><code class="i">Promise</code>は非同期処理の結果を表すオブジェクトで、<code class="i">resolve</code>されると成功、<code class="i">reject</code>されると失敗となります。<code class="i">async/await</code>は<code class="i">Promise</code>を使って非同期処理を直感的に書くための構文です。参考▼</p>
+        <div class="embed">
+          <div class="main">
+            <p class="t">await - JavaScript | MDN</p>
+            <p class="u">developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Operators/await</p>
+          </div>
+          <div class="img">mdn_</div>
+        </div>
+        <h3><code class="i">forEach</code>は同期処理</h3>
+        <div class="quote">
+          <p><code class="i">forEach()</code>は同期関数を期待します。プロミスを待ちません。<code class="i">forEach</code>のコールバックとしてプロミス（または非同期関数）を使用する場合は、その意味合いを理解しておくようにしてください。</p>
+          <div class="code">
+            <span class="name">例</span>
+            <pre><span class="kw">const</span> ratings = [<span class="nu">5</span>, <span class="nu">4</span>, <span class="nu">5</span>];
+<span class="kw">let</span> sum = <span class="nu">0</span>;
+
+<span class="kw">const</span> sumFunction = <span class="kw">async</span> (a, b) =&gt; a + b;
+
+ratings.forEach(<span class="kw">async</span> (rating) =&gt; {
+  sum = <span class="kw">await</span> sumFunction(sum, rating);
+});
+
+console.log(sum);
+<span class="cm">// 本来期待される出力: 14</span>
+<span class="cm">// 実際の出力: 0</span></pre>
+          </div>
+          <p style="margin-top: 12px">引用：<a>Array.prototype.forEach() - JavaScript | MDN</a></p>
+        </div>
+      </article>
+    </div>
+
+    <script>
+      const s = new URLSearchParams(location.search).get('screen') || 'top'
+      document.getElementById(s).classList.add('on')
+    </script>
+  </body>
+</html>

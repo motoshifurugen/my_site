@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>my_site いまと案</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource-variable/noto-sans-jp/index.css" />
+    <link rel="stylesheet" href="mock.css" />
+  </head>
+  <body class="compare">
+    <figure>
+      <figcaption>いま<span id="where"></span></figcaption>
+      <img id="before" alt="いまの画面" />
+    </figure>
+    <figure>
+      <figcaption>案</figcaption>
+      <img id="after" alt="案の画面" />
+    </figure>
+    <div class="notes">
+      <h3>変えたこと</h3>
+      <ul id="notes"></ul>
+    </div>
+    <script>
+      const NOTES = {
+        top: ['本番 / ヒーローの下', ['News の箱の中で行がさらに 16px 内側に入る二重の字下げをやめ、見出しと行の左端をそろえた', 'News の角丸 6px を面の 12px に、上の余白 80px を 48px にした', '「プロフィール →」の丸い枠線を消し、白い面の丸にした', 'フッターの区切り線（スマホは横線・PC は縦線）を消す（画面外）']],
+        blog: [
+          '本番 /blog の最初の画面',
+          [
+            'ページ見出しの下の全幅の黒い線（AnimatedLine）を消した',
+            '「ブログ」と「すべて」の見出しの二重をやめ、「ブログ」1つにした',
+            'Zenn・note の案内2枚を一覧の下へ移した（フッターにも同じリンクがある）',
+            'section の入れ子で縦の余白が 96px に重なるのを直し、段を 24/32/48 にそろえた',
+            '検索欄とカテゴリの枠線を消し、白い面で分けた。角丸は入力 10px・札 6px',
+            'カードの角丸を 8px から 12px、内側を 20px から 24px にした',
+          ],
+        ],
+        post: ['本番 /blog/async_await_with_forEach の頭', ['スマホでは記事の白い面を画面の端まで広げ、左右 40px の二重の余白を 20px にした（本文の幅 310px から 350px）', 'h2 の下の緑の線を消し、上の余白 48px と文字の大きさで区切った', '本文の white-space: pre-wrap で出ていた空行をなくし、段落の間を 16px にそろえた']],
+        'post-body': ['本番 同じ記事の中ほど', ['リンクの埋め込みの枠線を消して薄い灰色の面にし、URL が画像に重なるのを1行の省略にした', '引用の左の太い棒を消し、灰色の面（角丸 10px）にした', 'コードの角丸を 4.8px から 10px（ファイル名の札は 6px）にした', '引用の上下に出ていた空行（約 50px）をなくした']],
+      }
+      const s = new URLSearchParams(location.search).get('screen') || 'top'
+      document.getElementById('before').src = `before/${s}.png`
+      document.getElementById('after').src = `after/${s}.png`
+      document.getElementById('where').textContent = NOTES[s][0]
+      document.getElementById('notes').innerHTML = NOTES[s][1].map((n) => `<li>${n}</li>`).join('')
+    </script>
+  </body>
+</html>
