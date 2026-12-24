@@ -49,12 +49,13 @@ const listSourceFiles = (dir: string): string[] =>
   })
 
 // tailwind の生成した selector（`.md\:rounded-surface` など）から、variant を外したクラス名を取り出す。
+// 疑似クラス（`:hover` など）は、エスケープを外す前に外す。外した後では variant の `sm:` と区別できない。
 const utilityName = (selector: string): string => {
   const className = selector
     .trim()
     .replace(/^\./, '')
+    .replace(/(?<!\\):[a-z-]+(\(.*\))?$/, '')
     .replace(/\\(.)/g, '$1')
-    .replace(/:[a-z-]+(\(.*\))?$/, '')
   return className.slice(className.lastIndexOf(':') + 1)
 }
 

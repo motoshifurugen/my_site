@@ -4,7 +4,6 @@
   margin-bottom: 2rem;
   font-family: var(--font-noto-sans-jp), sans-serif;
   font-optical-sizing: auto;
-  white-space: pre-wrap;
   word-wrap: break-word;
   @media (min-width: 1024px) {
     width: calc(100% - 352px);
@@ -15,20 +14,27 @@
 /* 見出し */
 /* ------------------------- */
 .articleContent h2 {
-  border-bottom: 2px solid teal;
-  margin-bottom: 1.1rem !important;
-  margin-top: 2.3em !important;
-  padding-bottom: 0.3em !important;
-  white-space: pre-wrap;
+  margin-top: 48px;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  font-size: 20px;
+  line-height: 1.75rem;
+  font-weight: 700;
   word-wrap: break-word;
 }
 
-:global(.dark) .articleContent h2 {
-  border-bottom: 2px solid #80cbc4;
+/* 共有と関連記事の h2 は、すぐ後ろの内容に上の余白がないので下を空ける */
+.articleContent section h2 {
+  margin-bottom: 16px;
 }
 
 .articleContent h3 {
   font-weight: bold;
+}
+
+/* /blog 一覧も .articleContent を使うので、記事本文の h3 だけに効かせる */
+.articleContent :global(.target-toc) h3 {
+  margin-top: 32px;
 }
 
 /* ------------------------- */
@@ -58,7 +64,8 @@
 .articleContent ul {
   list-style: initial;
   padding-left: 1rem;
-  white-space: normal;
+  margin-top: 16px;
+  margin-bottom: 16px;
 }
 
 .articleContent ol {
@@ -75,28 +82,36 @@
 /* 引用 */
 /* ------------------------- */
 .articleContent blockquote {
-  border-left: 4px solid #ccc;
-  padding-left: 1rem;
-  margin: 0.5rem 0;
+  margin: 16px 0;
+  padding: 16px;
+  background-color: theme("colors.main-white");
+  border-radius: theme("borderRadius.press");
   color: #555;
-  white-space: pre-wrap;
   word-wrap: break-word;
 }
 
+/* 面の内側は padding の 16px だけにし、中の段落の上下 16px を足さない */
+.articleContent blockquote > :first-child {
+  margin-top: 0;
+}
+
+.articleContent blockquote > :last-child {
+  margin-bottom: 0;
+}
+
 :global(.dark) .articleContent blockquote {
-  border-left: 4px solid #80cbc4;
+  background-color: theme("colors.night-black");
   color: #e0e0e0;
 }
 
+/* 灰色の面の上なので白にする */
 .articleContent blockquote blockquote {
-  border-left: 4px solid #aaa;
-  padding-left: 16px;
-  margin-left: 0;
+  background-color: theme("colors.white");
   color: #333;
 }
 
 :global(.dark) .articleContent blockquote blockquote {
-  border-left: 4px solid #80cbc4;
+  background-color: theme("colors.night-gray");
   color: #e0e0e0;
 }
 
@@ -116,7 +131,6 @@
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  white-space: pre-wrap;
   word-wrap: break-word;
 }
 
