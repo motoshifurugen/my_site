@@ -2,17 +2,16 @@
 //
 // src/app/robots.ts は Next の規約どおり robots.txt を静的に生成する。
 // 全クローラーに全体を許可し、既存 sitemap.ts が出す sitemap.xml の絶対 URL を知らせる。
-// sitemap.ts は「既にあるものは変えない」指示により URL を文字列で持ち続けるため、
-// robots.txt が指す URL と sitemap.ts の基底 URL が食い違わないことも静的に確かめる。
+// robots.txt が知らせるサイトと、sitemap.xml に並ぶ URL のサイトが食い違わないことも確かめる。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 // 実装前は src/app/robots.ts が無いため import エラーで RED、実装後に GREEN。
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { SITE_URL } from '../config/site'
 import * as robotsRoute from './robots'
+import sitemap from './sitemap'
 
 const robots = robotsRoute.default
 
@@ -39,14 +38,15 @@ test('robots: sitemap の URL は SITE_URL から組み立てる', () => {
   assert.equal(result.sitemap, `${SITE_URL}/sitemap.xml`)
 })
 
-test('robots: 指す sitemap の基底 URL が sitemap.ts の baseUrl と一致する', () => {
-  // Given: 既存 sitemap.ts（変更しない）が持つ基底 URL
-  const sitemapSource = readFileSync(
-    new URL('./sitemap.ts', import.meta.url),
-    'utf8',
-  )
-  const match = sitemapSource.match(/const baseUrl = '([^']+)'/)
-  assert.ok(match, 'sitemap.ts から baseUrl を抽出できる')
-  // When/Then: robots.txt が知らせる sitemap と、sitemap 内の URL が同じサイトを指す
-  assert.equal(match![1], SITE_URL)
+test('robots: sitemap.xml に並ぶ URL はすべて robots.txt と同じ SITE_URL の下にある', async () => {
+  // Given/When: Next がビルド時に呼ぶ sitemap() の戻り値
+  const entries = await sitemap()
+  // Then: どの URL も SITE_URL の下を指す
+  assert.ok(entries.length > 0, 'sitemap() が 1 件以上返す')
+  for (const entry of entries) {
+    assert.ok(
+      entry.url.startsWith(`${SITE_URL}/`),
+      `${entry.url} が ${SITE_URL}/ で始まる`,
+    )
+  }
 })
