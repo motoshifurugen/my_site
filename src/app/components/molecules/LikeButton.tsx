@@ -1,5 +1,6 @@
 'use client'
 
+import { apiBaseUrl } from '@/config/basePath'
 import { Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
@@ -44,7 +45,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
 
         // APIからいいね数を取得
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/likes?articleId=${articleId}`,
+          `${apiBaseUrl()}/likes?articleId=${articleId}`,
         )
 
         if (response.ok) {
@@ -69,7 +70,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
       // ローカルストレージにいいね状態を保存
       saveArticleLiked(newLikedState)
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/likes`, {
+      const response = await fetch(`${apiBaseUrl()}/likes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ articleId, liked: newLikedState }),

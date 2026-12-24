@@ -1,3 +1,4 @@
+import { apiBaseUrl } from '@/config/basePath'
 import { useEffect, useState } from 'react'
 
 export const fetchLikeCounts = async (
@@ -5,7 +6,7 @@ export const fetchLikeCounts = async (
 ): Promise<Record<string, number> | null> => {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/likes/bulk?articleIds=${slugs.join(',')}`,
+      `${apiBaseUrl()}/likes/bulk?articleIds=${slugs.join(',')}`,
     )
     if (!response.ok) {
       return null
