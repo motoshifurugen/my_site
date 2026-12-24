@@ -4,7 +4,6 @@ import PostSearchBox from '@/app/components/molecules/PostSearchBox'
 import TagCountList from '@/app/components/molecules/TagCountList'
 import BlogGrid from '@/app/components/organisms/BlogGrid'
 import ChannelLinks from '@/app/components/organisms/ChannelLinks'
-import PageFace from '@/app/components/organisms/PageFace'
 import styles from '@/app/components/templates/ArticleContent.module.css'
 import MaintenanceTemplate from '@/app/components/templates/MaintenanceTemplate'
 import Sidebar from '@/app/components/templates/Sidebar'
@@ -44,39 +43,44 @@ const PostListView: React.FC<PostListViewProps> = ({
   const posts = searchPosts(searchablePosts, { query, tag: selectedTag })
 
   return (
-    <div className="flex justify-center">
-      <div className="my-5 flex min-h-screen w-full max-w-screen-lg justify-start md:max-w-full">
-        <div className={`w-full max-w-full md:px-10 ${styles.articleContent}`}>
-          <div className="mb-4 flex items-center justify-between text-main-black dark:text-night-white">
-            {selectedTag ? (
-              <>
-                <h2>『{selectedTag}』</h2>
-                <button
-                  onClick={() => router.push('/blog')}
-                  className="relative flex items-center rounded-press px-6 py-3 text-lg text-main-black transition-all duration-300 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal after:transition-all after:duration-300 hover:after:w-full dark:text-night-white dark:after:bg-night-teal"
-                >
-                  {t.blog.all}
-                  <FiRefreshCw className="ml-2" />
-                </button>
-              </>
+    <>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-main-black dark:text-night-white">
+        <h1>{t.blog.title}</h1>
+        {selectedTag && (
+          <>
+            <span className="text-2xl font-bold md:text-3xl">
+              『{selectedTag}』
+            </span>
+            <button
+              onClick={() => router.push('/blog')}
+              className="relative flex items-center rounded-press px-6 py-3 text-lg text-main-black transition-all duration-300 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal after:transition-all after:duration-300 hover:after:w-full dark:text-night-white dark:after:bg-night-teal"
+            >
+              {t.blog.clearTag}
+              <FiRefreshCw className="ml-2" />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="flex justify-center">
+        <div className="flex w-full max-w-screen-lg justify-start md:max-w-full">
+          <div
+            className={`w-full max-w-full md:px-10 ${styles.articleContent}`}
+          >
+            {searchControls}
+            {posts.length === 0 ? (
+              <p className="text-main-black dark:text-night-white">
+                {t.blog.search.noResults}
+              </p>
             ) : (
-              <h2>{t.blog.all}</h2>
+              <BlogGrid blogData={posts} likeCounts={likeCounts} />
             )}
           </div>
-          {searchControls}
-          {posts.length === 0 ? (
-            <p className="text-main-black dark:text-night-white">
-              {t.blog.search.noResults}
-            </p>
-          ) : (
-            <BlogGrid blogData={posts} likeCounts={likeCounts} />
-          )}
-        </div>
-        <div className="mt-16 flex-grow lg:ml-10">
-          <Sidebar SidebarComponents={[]} />
+          <div className="mt-16 flex-grow lg:ml-10">
+            <Sidebar SidebarComponents={[]} />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -123,17 +127,14 @@ const ArticleList: React.FC<ArticleListProps> = ({ initialPosts }) => {
   return (
     <>
       <section>
-        <PageFace title={t.blog.title} subtitle="" />
-      </section>
-
-      <section className="mx-auto w-full max-w-screen-lg px-4 md:px-10">
-        <ChannelLinks />
-      </section>
-
-      <section>
         <Suspense fallback={<PostListView {...listProps} selectedTag={null} />}>
           <TagFilteredPostList {...listProps} />
         </Suspense>
+      </section>
+
+      {/* 一覧の section の下の余白だけを section の間にし、48px（PC 64px）を 2 回足さない */}
+      <section className="mx-auto w-full max-w-screen-lg px-4 pt-0 md:px-10">
+        <ChannelLinks />
       </section>
     </>
   )

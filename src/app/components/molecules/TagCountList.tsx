@@ -16,7 +16,7 @@ const TagCountList: React.FC<TagCountListProps> = ({ tagCounts }) => {
   const { t } = useI18n()
 
   return (
-    <nav className="mb-6">
+    <nav className="mb-8">
       <h3 className="mb-2 text-sm text-main-black dark:text-night-white md:text-base">
         {t.blog.tagList}
       </h3>

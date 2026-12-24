@@ -115,6 +115,24 @@ test('BlogCard: 浮き上がりを滑らかにする transition が付与され�
   assert.ok(html.includes('transition'), 'transition を含む')
 })
 
+// --- Issue #584 見た目の整理 3: カードの内側を 20px（p-5）から 24px（p-6）にする ---
+
+test('BlogCard: カードの内側の余白は四辺とも p-6（24px）だけで、前の p-5（20px）を残さない', () => {
+  // Given/When: BlogCard を描画する
+  const html = render()
+  // Then: カード（rounded-surface の面）の padding の指定は素の p-6 だけ
+  //       （p-5 を残したり、md: や px / py で片方・PC だけ別の値にしたりしない）
+  const card = Array.from(
+    html.matchAll(/<div\b[^>]*\sclass="([^"]*)"/g),
+    (match) => match[1].split(/\s+/),
+  ).find((classes) => classes.includes('rounded-surface'))
+  assert.ok(card, 'カードの面（rounded-surface）を描画する')
+  assert.deepEqual(
+    card.filter((cls) => /^(?:[\w-]+:)*p[trblxy]?-/.test(cls)),
+    ['p-6'],
+  )
+})
+
 // --- Issue #226 UI刷新 4/4: カード見出しのスケール1段整理 ---
 // タイトルは記事本文の h1 と同格には見せず、カード見出しとして1段下げる
 // （text-xl md:text-2xl → text-lg md:text-xl）。見出し階層 h1 > h2 > h3 を

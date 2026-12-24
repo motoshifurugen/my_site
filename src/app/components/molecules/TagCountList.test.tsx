@@ -167,6 +167,23 @@ test('TagCountList: 1 件でもリンクを描画する', () => {
   assert.equal(anchors[0].text, 'ポートフォリオ (1)')
 })
 
+test('TagCountList: カテゴリの札は 6px の角丸 rounded-tag で、丸い形（rounded-full）にしない', () => {
+  // Given/When: 札を描画する（Issue #584 見た目の整理 3。README 判断 3）
+  const html = render(sampleTagCounts)
+  // Then: どの札も、角丸の指定は rounded-tag だけ
+  const anchors = Array.from(
+    html.matchAll(/<a\b[^>]*\sclass="([^"]*)"/g),
+    (match) => match[1].split(/\s+/),
+  )
+  assert.equal(anchors.length, sampleTagCounts.length)
+  for (const classes of anchors) {
+    assert.deepEqual(
+      classes.filter((cls) => /^(?:[\w-]+:)*rounded(-|$)/.test(cls)),
+      ['rounded-tag'],
+    )
+  }
+})
+
 test('TagCountList: ul / li を使わない（.articleContent ul の style が当たるため）', () => {
   // Given/When
   const html = render(sampleTagCounts)

@@ -1,7 +1,7 @@
 // 発信チャンネル導線（organism ChannelLinks）の契約を固定する単体テスト
 // （Issue #229 ブログのハブ化 / TDD 先行）。
 //
-// #229 はブログ index の記事一覧の上に「他の場所でも書いています」枠として
+// #229 はブログ index に「他の場所でも書いています」枠として（#584 で記事一覧の上から下へ移した）
 // Zenn / note の 2 カードを常設する。ChannelLinks は見出し＋2 カードを束ねる organism で、
 // URL は src/config/links.ts の externalLinks を、文言は i18n（t.blog.channels）を参照する。
 //

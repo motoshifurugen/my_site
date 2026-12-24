@@ -51,26 +51,6 @@ test('globals.css: 旧モバイル行間 leading-snug（1.375）を残さない'
 })
 
 // ------------------------------------------------------------------
-// ArticleList.tsx: 見出しのセマンティック化（div → h2）
-// ------------------------------------------------------------------
-test('ArticleList: セクションラベルを <h2> へセマンティック化する', () => {
-  // Given/When: ブログ一覧テンプレートを読む
-  const source = read('components/templates/ArticleList.tsx')
-  // Then: 見出しはセマンティックな <h2> として出力する
-  assert.ok(source.includes('<h2'), '<h2 を含む')
-})
-
-test('ArticleList: サイズ直書き text-xl font-bold を剥がしスケールへ委譲する', () => {
-  // Given/When: ブログ一覧テンプレートを読む
-  const source = read('components/templates/ArticleList.tsx')
-  // Then: globals の h2 に委譲し、サイズ/太さの直書きは残さない
-  assert.ok(
-    !source.includes('text-xl font-bold'),
-    'text-xl font-bold の直書きを含まない',
-  )
-})
-
-// ------------------------------------------------------------------
 // ArticleContent.tsx: arbitrary な text サイズの廃止
 // ------------------------------------------------------------------
 test('ArticleContent: arbitrary な text サイズ text-[…] を廃止する', () => {
@@ -105,20 +85,22 @@ test('Header: 右端を HeaderLinkButton と同じ pr-8 に揃える', () => {
 })
 
 // ------------------------------------------------------------------
-// BlogGrid.tsx: カードグリッドの gap を1段広げる
+// BlogGrid.tsx: カードの間を 24px にする（Issue #584 見た目の整理 3。#226 の gap-8 から変える）
 // ------------------------------------------------------------------
-test('BlogGrid: カードグリッドの gap を1段広げ gap-8 に揃える', () => {
-  // Given/When: ブログ一覧グリッドを読む
+const blogGridGapClasses = (): string[] => {
   const source = read('components/organisms/BlogGrid.tsx')
-  // Then: WorkList と同じ gap-8 で余白により区切る
-  assert.ok(source.includes('gap-8'), 'gap-8 を含む')
-})
+  const grid = source.match(/className="([^"]*\bgrid\b[^"]*)"/)
+  assert.ok(grid, 'カードを並べる grid の className がある')
+  return grid[1]
+    .split(/\s+/)
+    .filter((cls) => /^(?:[\w-]+:)*gap(-[xy])?-/.test(cls))
+}
 
-test('BlogGrid: 詰まった gap-6 を残さない', () => {
-  // Given/When: ブログ一覧グリッドを読む
-  const source = read('components/organisms/BlogGrid.tsx')
-  // Then: 旧 gap-6 は使わない
-  assert.ok(!source.includes('gap-6'), 'gap-6 を含まない')
+test('BlogGrid: カードの間を縦横とも gap-6（24px）にし、前の gap-8（32px）を残さない', () => {
+  // Given/When: ブログ一覧グリッドの className を読む
+  // Then: 間の指定は素の gap-6 だけ（gap-8 を残したり、gap-x / gap-y や md: で
+  //       片方・PC だけ別の値にしたりしない）
+  assert.deepEqual(blogGridGapClasses(), ['gap-6'])
 })
 
 // ------------------------------------------------------------------

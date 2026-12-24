@@ -54,16 +54,13 @@ test('translations: blog.channels のキー集合が ja/en で一致する', () 
   assert.deepEqual(jaKeys, enKeys)
 })
 
-test('translations: 既存の blog.title / blog.all は維持される（回帰防止）', () => {
+test('translations: 既存の blog.title は維持される（回帰防止）', () => {
   // Given/When/Then: ハブ化の追加で既存キーを壊さない
+  // （blog.all「すべて」は #584 で一覧から外したので見ない）
   for (const locale of LOCALES) {
     assert.ok(
       translations[locale].blog.title.length > 0,
       `blog.title が空（${locale}）`,
-    )
-    assert.ok(
-      translations[locale].blog.all.length > 0,
-      `blog.all が空（${locale}）`,
     )
   }
 })
