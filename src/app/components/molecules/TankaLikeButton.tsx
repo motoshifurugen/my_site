@@ -78,7 +78,7 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
     <button
       onClick={handleToggleLike}
       disabled={isLoading}
-      className="group relative flex items-center gap-1.5 rounded-md p-1.5 transition-all duration-300 hover:scale-105 disabled:opacity-50"
+      className="group relative flex items-center gap-1.5 rounded-press p-1.5 transition-all duration-300 hover:scale-105 disabled:opacity-50"
       aria-label={isLiked ? 'いいねを取り消す' : 'いいねする'}
     >
       <div className="relative">

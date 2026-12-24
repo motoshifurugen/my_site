@@ -2,7 +2,7 @@
 // 固定する単体テスト（Issue #225 UI刷新 3/3 / TDD 先行）。
 //
 // #225 は Chip の角丸を rounded-xl → rounded-full に、フォントを md:text-sm 併用から
-// text-xs 単一へ統一する（Tags と揃える）。Chip は React のみに依存し CSS Module も
+// text-xs 単一へ統一する（Tags と揃える）。#582 で札の角丸を rounded-tag（6px）へ置き換える。Chip は React のみに依存し CSS Module も
 // next/* も import しないため追加の resolve フックは不要。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
@@ -24,11 +24,18 @@ before(async () => {
 const render = (): string =>
   renderToStaticMarkup(<Chip className="bg-gray">サンプル</Chip>)
 
-test('Chip: 角丸を rounded-full に統一する', () => {
+test('Chip: 角丸を札のトークン rounded-tag にする', () => {
   // Given/When: Chip を描画する
   const html = render()
-  // Then: 角丸が rounded-full に統一されている（Tags と揃える）
-  assert.ok(html.includes('rounded-full'), 'rounded-full を含む')
+  // Then: 角丸が札のトークン rounded-tag（6px）である（Tags と揃える）
+  assert.match(html, /\brounded-tag\b/, 'rounded-tag を含む')
+})
+
+test('Chip: 丸ピル型 rounded-full をやめる', () => {
+  // Given/When: Chip を描画する
+  const html = render()
+  // Then: 札は丸（50%）ではなく 6px にする
+  assert.doesNotMatch(html, /\brounded-full\b/, 'rounded-full を含まない')
 })
 
 test('Chip: 旧角丸 rounded-xl を残さない', () => {

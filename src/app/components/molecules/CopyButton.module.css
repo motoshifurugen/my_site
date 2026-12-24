@@ -6,7 +6,7 @@
   color: white;
   border: none;
   padding: 0.5rem 1rem;
-  border-radius: 0.3rem;
+  border-radius: theme("borderRadius.press");
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -23,6 +23,6 @@
   right: 3rem;
   color: white;
   padding: 0.3rem 0.6rem;
-  border-radius: 0.3rem;
+  border-radius: theme("borderRadius.tag");
   font-size: 0.8rem;
 }

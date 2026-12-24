@@ -21,7 +21,7 @@ export default function LanguageSwitcher() {
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex cursor-pointer items-center space-x-1 rounded-lg p-2 text-sm font-medium transition-colors sm:space-x-2 sm:px-3"
+        className="flex cursor-pointer items-center space-x-1 rounded-press p-2 text-sm font-medium transition-colors sm:space-x-2 sm:px-3"
         aria-label={t.common.language}
         aria-haspopup="true"
         aria-expanded={isOpen}
@@ -46,7 +46,7 @@ export default function LanguageSwitcher() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 dark:bg-night-black dark:ring-white dark:ring-opacity-10">
+        <div className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-surface bg-white shadow-lg ring-1 ring-black ring-opacity-5 dark:bg-night-black dark:ring-white dark:ring-opacity-10">
           <div className="py-1">
             {locales.map((lang) => (
               <button

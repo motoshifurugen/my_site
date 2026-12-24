@@ -28,7 +28,7 @@ const ThemeSwitch = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="flex items-center space-x-1 rounded-lg p-2 text-sm font-medium transition-colors sm:space-x-2 sm:px-3"
+      className="flex items-center space-x-1 rounded-press p-2 text-sm font-medium transition-colors sm:space-x-2 sm:px-3"
       aria-label={
         theme === 'light' ? 'ダークモードをオン' : 'ダークモードをオフ'
       }

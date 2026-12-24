@@ -104,7 +104,7 @@
 /* コードブロック */
 /* ------------------------- */
 .articleContent code {
-  border-radius: 0.25rem;
+  border-radius: theme("borderRadius.bar");
   white-space: pre;
   word-wrap: break-word;
 }

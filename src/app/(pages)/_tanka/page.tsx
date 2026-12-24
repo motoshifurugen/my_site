@@ -217,14 +217,14 @@ const TankaPage: React.FC = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <motion.div
-          className="rounded-2xl bg-white p-8 text-center shadow-lg"
+          className="rounded-surface bg-white p-8 text-center shadow-lg"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
         >
           <h2 className="mb-2 text-2xl font-bold">エラーが発生しました</h2>
           <p className="mb-6">{error}</p>
           <motion.button
-            className="rounded-lg bg-main-black px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
+            className="rounded-press bg-main-black px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {

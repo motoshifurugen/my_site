@@ -1,9 +1,9 @@
 // StatCard の角丸統一・影集約の契約を固定する単体テスト
 // （Issue #223 UI刷新 1/3 / TDD 先行）。
 //
-// #223 はカード類の角丸を rounded-lg に統一し、shadow-sm を boxShadow の
-// card トークンへ集約する。StatCard は表裏 2 面（rounded-2xl + shadow-sm）を
-// 持つフリップカードのため、両面が rounded-lg + shadow-card になることを固定する。
+// #223 はカード類の角丸を揃え、shadow-sm を boxShadow の card トークンへ集約する。
+// #582 で面の角丸を rounded-surface（12px）へ置き換える。StatCard は表裏 2 面を
+// 持つフリップカードのため、両面が rounded-surface + shadow-card になることを固定する。
 //
 // 既存の StatCard.test.tsx と同じく、node:test と renderToStaticMarkup のみで構成する。
 //
@@ -37,11 +37,19 @@ before(async () => {
 
 const render = () => renderToStaticMarkup(<StatCard stat={stat} index={0} />)
 
-test('StatCard: 角丸を rounded-lg に統一する', () => {
+test('StatCard: 表裏 2 面（面）の角丸を rounded-surface にする', () => {
   // Given/When: StatCard を描画する
   const html = render()
-  // Then: rounded-lg に統一されている
-  assert.ok(html.includes('rounded-lg'), 'rounded-lg を含む')
+  // Then: 表と裏の両面が面のトークン rounded-surface（12px）である
+  const faces = html.match(/\brounded-surface\b/g)
+  assert.ok(faces && faces.length >= 2, '表裏 2 面が rounded-surface を含む')
+})
+
+test('StatCard: 旧角丸 rounded-lg（8px）を残さない', () => {
+  // Given/When: StatCard を描画する
+  const html = render()
+  // Then: 4 段にない 8px の rounded-lg は使われていない
+  assert.doesNotMatch(html, /\brounded-lg\b/, 'rounded-lg を含まない')
 })
 
 test('StatCard: 旧 rounded-2xl を残さない', () => {

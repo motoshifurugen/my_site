@@ -36,7 +36,7 @@ const codeBlockComponents = {
     // インラインコードの場合（preタグでラップされていない場合）
     if (!props.className) {
       return (
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm text-rose-600 dark:bg-slate-800 dark:text-rose-400">
+        <code className="rounded-bar bg-slate-100 px-1.5 py-0.5 font-mono text-sm text-rose-600 dark:bg-slate-800 dark:text-rose-400">
           {String(props.children)}
         </code>
       )
@@ -79,7 +79,7 @@ const ArticleContent: React.FC<ArticleContentProps> = ({
   return (
     <div className="mb-10 flex min-h-screen w-full max-w-screen-lg justify-start md:max-w-full">
       <div
-        className={`w-full max-w-full rounded-lg bg-white p-6 pb-12 text-main-black shadow-card dark:bg-night-gray dark:text-night-white md:p-10 xl:px-16 ${styles.articleContent}`}
+        className={`w-full max-w-full rounded-surface bg-white p-6 pb-12 text-main-black shadow-card dark:bg-night-gray dark:text-night-white md:p-10 xl:px-16 ${styles.articleContent}`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-main-black dark:text-night-white">

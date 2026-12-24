@@ -13,7 +13,7 @@ interface ArticleShareProps {
 }
 
 const SHARE_ITEM_CLASS =
-  'flex items-center gap-2 rounded-lg border border-gray bg-white px-4 py-2 font-bold text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:bg-night-gray dark:text-night-white dark:hover:border-night-teal'
+  'flex items-center gap-2 rounded-press border border-gray bg-white px-4 py-2 font-bold text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:bg-night-gray dark:text-night-white dark:hover:border-night-teal'
 
 // 親の .articleContent ul に list-style が当たるため ul / li を使わない。
 const ArticleShare: React.FC<ArticleShareProps> = ({ title, url }) => {

@@ -54,7 +54,7 @@ const PostListView: React.FC<PostListViewProps> = ({
                 <h2>『{selectedTag}』</h2>
                 <button
                   onClick={() => router.push('/blog')}
-                  className="relative flex items-center rounded px-6 py-3 text-lg text-main-black transition-all duration-300 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal after:transition-all after:duration-300 hover:after:w-full dark:text-night-white dark:after:bg-night-teal"
+                  className="relative flex items-center rounded-press px-6 py-3 text-lg text-main-black transition-all duration-300 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal after:transition-all after:duration-300 hover:after:w-full dark:text-night-white dark:after:bg-night-teal"
                 >
                   {t.blog.all}
                   <FiRefreshCw className="ml-2" />

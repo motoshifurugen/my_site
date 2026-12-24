@@ -1,7 +1,7 @@
 // BlogCard の影・角丸トークン統一とホバー浮き上がりの契約を固定する単体テスト
 // （Issue #223 UI刷新 1/3 / TDD 先行）。
 //
-// #223 はカード類の角丸を rounded-lg に統一し、shadow-sm/md/lg の乱立を
+// #223 はカード類の角丸を揃え（#582 で面の rounded-surface へ置き換え）、shadow-sm/md/lg の乱立を
 // boxShadow の card / card-hover 2 トークンへ集約する。BlogCard は内部に
 // <a> を持つ唯一のリンクカードのため、通常時 shadow-card に加えて
 // transition + hover:shadow-card-hover + hover の軽い浮き上がりを付与する。
@@ -61,11 +61,20 @@ before(async () => {
 const render = () =>
   renderToStaticMarkup(<BlogCard post={post} likeCount={1} />)
 
-test('BlogCard: 角丸を rounded-lg に統一する', () => {
+// --- Issue #582 見た目の整理 1: 面の角丸を surface（12px）トークンへ置き換える ---
+
+test('BlogCard: カード（面）の角丸を rounded-surface にする', () => {
   // Given/When: BlogCard を描画する
   const html = render()
-  // Then: カードの角丸が rounded-lg に統一されている
-  assert.ok(html.includes('rounded-lg'), 'rounded-lg を含む')
+  // Then: カードの角丸が面のトークン rounded-surface（12px）である
+  assert.match(html, /\brounded-surface\b/, 'rounded-surface を含む')
+})
+
+test('BlogCard: 旧角丸 rounded-lg（8px）を残さない', () => {
+  // Given/When: BlogCard を描画する
+  const html = render()
+  // Then: 4 段にない 8px の rounded-lg は使われていない
+  assert.doesNotMatch(html, /\brounded-lg\b/, 'rounded-lg を含まない')
 })
 
 test('BlogCard: 通常時の影を shadow-card トークンに集約する', () => {

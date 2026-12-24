@@ -3,7 +3,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   padding: 0.5rem 1rem;
-  border-radius: 9999px;
+  border-radius: theme("borderRadius.tag");
   background-color: var(--bg-gray);
   color: var(--main-black);
   transition: all 0.3s;

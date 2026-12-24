@@ -86,11 +86,11 @@ test('notification: ダークモード配色（night-orange）を維持する', 
   )
 })
 
-test('notification: バッジは丸ピル型（rounded-full）を維持する', () => {
+test('notification: バッジは札の角丸（rounded-tag）を保つ', () => {
   // Given/When: お知らせ欄を描画する
   const badge = notificationBadge(renderBoard('ja'))
-  // Then: 配色変更でバッジ形状（#224 で導入）は壊さない
-  assert.match(badge, /\brounded-full\b/, 'rounded-full を維持')
+  // Then: 配色変更でバッジ形状（#582 で札の rounded-tag）は壊さない
+  assert.match(badge, /\brounded-tag\b/, 'rounded-tag を保つ')
 })
 
 test('notification: blogUpdate（teal バッジ）は変更しない（リグレッション防止）', () => {

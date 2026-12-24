@@ -26,7 +26,7 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({ posts }) => {
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="block rounded-lg border border-gray p-4 text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:text-night-white dark:hover:border-night-teal"
+            className="block rounded-surface border border-gray p-4 text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:text-night-white dark:hover:border-night-teal"
           >
             <span className="block text-sm">{post.date}</span>
             <span className="mt-2 block font-bold">{post.title}</span>

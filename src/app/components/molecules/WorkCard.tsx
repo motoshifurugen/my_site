@@ -23,7 +23,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
   priority = false,
 }) => {
   return (
-    <div className="relative mb-8 overflow-hidden rounded-lg p-5 md:p-6">
+    <div className="relative mb-8 overflow-hidden rounded-surface p-5 md:p-6">
       <Image
         src={`${BASE_PATH}${src}`}
         alt={alt}

@@ -1,6 +1,6 @@
 .embedArticle_container {
   border: 0.5px solid rgba(92, 147, 187, 0.5);
-  border-radius: 0.5rem;
+  border-radius: theme("borderRadius.surface");
   overflow: hidden;
   margin: 1em 0;
   position: relative;
