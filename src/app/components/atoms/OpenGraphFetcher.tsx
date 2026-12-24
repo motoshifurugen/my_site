@@ -1,3 +1,4 @@
+import { apiBaseUrl } from '@/config/basePath'
 import type { OpenGraphData } from '@/types/openGraph'
 import React, { useEffect } from 'react'
 
@@ -12,8 +13,7 @@ const OpenGraphFetcher: React.FC<OpenGraphFetcherProps> = ({
 }) => {
   useEffect(() => {
     const fetchOgData = async () => {
-      const apiUrl =
-        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/my_site/api'
+      const apiUrl = apiBaseUrl()
       try {
         const response = await fetch(
           `${apiUrl}/og-fetch?url=${encodeURIComponent(url)}`,
