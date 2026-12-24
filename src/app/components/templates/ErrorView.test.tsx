@@ -83,7 +83,7 @@ test('ErrorView: 既存の猫画像アセットを表示する', () => {
   assert.match(html, /(page_not_found|coming_soon)\.png/)
 })
 
-test('ErrorView: 猫画像は素の <img> で、属性とクラスを変えない（Issue #339）', () => {
+test('ErrorView: 猫画像は素の <img> で属性を変えず、角丸は面の rounded-surface にする（Issue #339・#582）', () => {
   // Given: 表示用の文言
   // When: ErrorView を描画する
   const html = renderErrorView({
@@ -91,9 +91,9 @@ test('ErrorView: 猫画像は素の <img> で、属性とクラスを変えな�
     message: 'メッセージ本文',
     retryLabel: '再試行',
   })
-  // Then: next/image に置き換えず、#339 より前と同じ <img> を出す
+  // Then: next/image に置き換えず、#339 より前と同じ属性の <img> を出す。角丸は #582 で面の 12px
   const images = html.match(/<img[^>]*>/g) ?? []
   assert.deepEqual(images, [
-    '<img src="/my_site/images/cats/page_not_found.png" alt="タイトル" width="500" height="500" class="rounded-2xl"/>',
+    '<img src="/my_site/images/cats/page_not_found.png" alt="タイトル" width="500" height="500" class="rounded-surface"/>',
   ])
 })

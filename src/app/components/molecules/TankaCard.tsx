@@ -59,7 +59,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
 
   return (
     <div
-      className="relative flex min-h-[200px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-white p-3 shadow-lg transition-all duration-300 hover:shadow-2xl dark:from-slate-900 dark:via-slate-800 dark:to-slate-700 sm:min-h-[220px] sm:p-4 lg:min-h-[280px] lg:p-6"
+      className="relative flex min-h-[200px] cursor-pointer flex-col justify-between overflow-hidden rounded-surface bg-gradient-to-br from-white p-3 shadow-lg transition-all duration-300 hover:shadow-2xl dark:from-slate-900 dark:via-slate-800 dark:to-slate-700 sm:min-h-[220px] sm:p-4 lg:min-h-[280px] lg:p-6"
       style={
         !isDarkMode
           ? {
@@ -163,7 +163,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
                   {categoryTags.map((tag) => (
                     <span
                       key={tag.id}
-                      className={`rounded-md px-1.5 py-0.5 text-xs font-medium sm:px-2 sm:py-1 ${getTagColor()} opacity-60 shadow-sm transition-all duration-200 hover:scale-105`}
+                      className={`rounded-tag px-1.5 py-0.5 text-xs font-medium sm:px-2 sm:py-1 ${getTagColor()} opacity-60 shadow-sm transition-all duration-200 hover:scale-105`}
                       title={`${getCategoryDisplayName(category)}: ${tag.description || tag.name}`}
                     >
                       #{tag.name}
@@ -185,7 +185,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
       </div>
 
       {/* 微細な光沢エフェクト */}
-      <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-transparent dark:from-slate-200/10"></div>
+      <div className="pointer-events-none absolute inset-0 rounded-surface bg-gradient-to-br from-white/20 to-transparent dark:from-slate-200/10"></div>
     </div>
   )
 }

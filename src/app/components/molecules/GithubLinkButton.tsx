@@ -23,7 +23,7 @@ const GithubLinkButton: React.FC<GithubLinkButtonProps> = ({
       rel="noopener noreferrer"
       onClick={onClick}
     >
-      <div className="group/github flex select-none items-center rounded border border-main-black px-4 py-2 text-main-black hover:bg-main-black hover:text-main-white dark:border-main-white dark:text-night-white dark:hover:bg-main-white dark:hover:text-main-black">
+      <div className="group/github flex select-none items-center rounded-press border border-main-black px-4 py-2 text-main-black hover:bg-main-black hover:text-main-white dark:border-main-white dark:text-night-white dark:hover:bg-main-white dark:hover:text-main-black">
         <FontAwesomeIcon
           icon={faGithub}
           className="mr-2 group-hover/github:text-main-white dark:group-hover/github:text-main-black"

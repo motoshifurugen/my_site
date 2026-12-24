@@ -1,5 +1,8 @@
-// Tags のトークン化（日本語ハードコードの色分岐をマップ化・rounded-full 淡色地＋
-// 濃色文字）の className 契約を固定する単体テスト（Issue #225 UI刷新 3/3 / TDD 先行）。
+// Tags のトークン化（日本語ハードコードの色分岐をマップ化・淡色地＋濃色文字・
+// 札の角丸 rounded-tag）の className 契約を固定する単体テスト
+// （Issue #225 UI刷新 3/3、Issue #582 見た目の整理 1 / TDD 先行）。
+//
+// #582 は札（タグ・カテゴリ）の角丸を rounded-full から rounded-tag（6px）へ置き換える。
 //
 // #225 は Tags の見た目を rounded → rounded-full、text-xxs → text-xs、
 // bg-teal/bg-orange の濃色地＋白文字 → 淡色地＋濃色文字へ更新する。色分岐は
@@ -51,11 +54,18 @@ before(async () => {
 const renderTags = (tags: string[]): string =>
   renderToStaticMarkup(<Tags tags={tags} />)
 
-test('Tags: 角丸を rounded-full にする', () => {
+test('Tags: 角丸を札のトークン rounded-tag にする', () => {
   // Given/When: 技術タグを描画する
   const html = renderTags(['React'])
-  // Then: 角丸が rounded-full になっている
-  assert.ok(html.includes('rounded-full'), 'rounded-full を含む')
+  // Then: 角丸が札のトークン rounded-tag（6px）になっている（Issue #582 判断 3）
+  assert.match(html, /\brounded-tag\b/, 'rounded-tag を含む')
+})
+
+test('Tags: 丸ピル型 rounded-full をやめる', () => {
+  // Given/When: 技術タグを描画する
+  const html = renderTags(['React'])
+  // Then: 札は丸（50%）ではなく 6px にする
+  assert.doesNotMatch(html, /\brounded-full\b/, 'rounded-full を含まない')
 })
 
 test('Tags: 旧極小フォント text-xxs を残さない', () => {

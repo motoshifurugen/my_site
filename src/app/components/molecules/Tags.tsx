@@ -9,7 +9,7 @@ interface TagsProps {
 }
 
 const TAG_BASE_CLASS =
-  'inline-block cursor-pointer rounded-full px-3 py-1 text-xs font-semibold'
+  'inline-block cursor-pointer rounded-tag px-3 py-1 text-xs font-semibold'
 
 // タグ種別ごとの淡色地＋濃色文字トークン。ここに無いタグは DEFAULT_TAG_COLOR。
 const TAG_COLOR_CLASSES: Record<string, string> = {

@@ -28,7 +28,7 @@ const Article: React.FC<ArticleProps> = ({
             alt={imageAlt}
             width={500}
             height={500}
-            className="rounded-2xl"
+            className="rounded-surface"
           />
         </div>
       </div>

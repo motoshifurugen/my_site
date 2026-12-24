@@ -51,7 +51,7 @@ const HeaderDropdownButton: React.FC<HeaderDropdownButtonProps> = ({
         </button>
 
         {isOpen && (
-          <div className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-lg bg-white shadow-lg dark:bg-night-black">
+          <div className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-surface bg-white shadow-lg dark:bg-night-black">
             <div className="py-1">
               {subItems.map((item, subIndex) => (
                 <Link

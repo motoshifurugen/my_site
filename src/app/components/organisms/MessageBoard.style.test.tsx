@@ -3,7 +3,7 @@
 //
 // #224 は「新着情報」表組み風の罫線リストを、罫線なし＋余白＋淡い hover 背景の
 // 今風リストへ更新する。カテゴリバッジは角ばったグレー（bg-gray px-4 py-1）から
-// rounded-full の淡色地＋濃色文字へ変え、blogUpdate=teal 系 / notification=orange 系で
+// 淡色地＋濃色文字（#582 で角丸は札の rounded-tag）へ変え、blogUpdate=teal 系 / notification=orange 系で
 // 色分けし、ダークモードにも対応する。日付は tabular-nums の小さめ二次色にする。
 // 本テストはこれらの className 契約を静的マークアップ上で固定する。
 //
@@ -34,7 +34,7 @@ function escapeRegExp(value: string): string {
 }
 
 // カテゴリ名を内包するバッジ <span> の class 属性を取り出す。
-// 色分け（teal / orange）とバッジ形状（rounded-full）をカテゴリ単位で検証するため。
+// 色分け（teal / orange）とバッジ形状（rounded-tag）をカテゴリ単位で検証するため。
 function badgeClassForCategory(html: string, categoryText: string): string {
   const match = html.match(
     new RegExp(
@@ -59,10 +59,10 @@ test('MessageBoard: 行区切りを淡い hover 背景で表現する', () => {
   assert.match(html, /hover:bg-/, 'hover:bg- を含む')
 })
 
-test('MessageBoard: カテゴリバッジを rounded-full にする', () => {
+test('MessageBoard: カテゴリバッジ（札）を rounded-tag にする', () => {
   // Given/When: お知らせ欄を描画する
   const html = renderBoard('ja')
-  // Then: 角ばったバッジ（旧 bg-gray px-4 py-1）ではなく丸ピル型になる
+  // Then: 両カテゴリのバッジが札のトークン rounded-tag（6px）になり、丸ピル型をやめる
   const notification = badgeClassForCategory(
     html,
     translations.ja.announcements.categories.notification,
@@ -71,11 +71,27 @@ test('MessageBoard: カテゴリバッジを rounded-full にする', () => {
     html,
     translations.ja.announcements.categories.blogUpdate,
   )
-  assert.ok(
-    notification.includes('rounded-full'),
-    'notification が rounded-full',
+  assert.match(notification, /\brounded-tag\b/, 'notification が rounded-tag')
+  assert.match(blogUpdate, /\brounded-tag\b/, 'blogUpdate が rounded-tag')
+  assert.doesNotMatch(
+    notification,
+    /\brounded-full\b/,
+    'notification が rounded-full でない',
   )
-  assert.ok(blogUpdate.includes('rounded-full'), 'blogUpdate が rounded-full')
+  assert.doesNotMatch(
+    blogUpdate,
+    /\brounded-full\b/,
+    'blogUpdate が rounded-full でない',
+  )
+})
+
+test('MessageBoard: お知らせ欄の面を rounded-surface、行（押す所）を rounded-press にする', () => {
+  // Given/When: お知らせ欄を描画する
+  const html = renderBoard('ja')
+  // Then: 面は 12px、hover で背景が付く行は 10px で、旧 rounded-md（6px）は残さない
+  assert.match(html, /\brounded-surface\b/, 'rounded-surface を含む')
+  assert.match(html, /\brounded-press\b/, 'rounded-press を含む')
+  assert.doesNotMatch(html, /\brounded-md\b/, 'rounded-md を含まない')
 })
 
 test('MessageBoard: 旧グレーバッジ（bg-gray）を残さない', () => {

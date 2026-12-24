@@ -25,7 +25,7 @@ const TagCountList: React.FC<TagCountListProps> = ({ tagCounts }) => {
           <Link
             key={tag}
             href={tagFilterHref(tag)}
-            className="inline-block rounded-full border border-gray px-3 py-1 text-xs font-semibold text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:text-night-white dark:hover:border-night-teal"
+            className="inline-block rounded-tag border border-gray px-3 py-1 text-xs font-semibold text-main-black transition-colors duration-300 hover:border-teal dark:border-night-black dark:text-night-white dark:hover:border-night-teal"
           >
             {tag} ({count})
           </Link>

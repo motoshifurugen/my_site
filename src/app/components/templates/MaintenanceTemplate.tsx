@@ -27,7 +27,7 @@ const MaintenanceTemplate: React.FC<MaintenanceTemplateProps> = ({
             alt="coming soon"
             width={500}
             height={500}
-            className="rounded-2xl"
+            className="rounded-surface"
           />
         </div>
       </section>

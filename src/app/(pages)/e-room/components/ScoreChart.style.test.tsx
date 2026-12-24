@@ -1,9 +1,9 @@
 // ScoreChart の角丸統一・影集約の契約を固定する単体テスト
 // （Issue #223 UI刷新 1/3 / TDD 先行）。
 //
-// #223 はカード類の角丸を rounded-lg に統一し、shadow-sm を boxShadow の
-// card トークンへ集約する。ScoreChart の外枠パネル（rounded-2xl + shadow-sm）が
-// rounded-lg + shadow-card になることを固定する。データ描画（色・ラベル等）は
+// #223 はカード類の角丸を揃え、shadow-sm を boxShadow の card トークンへ集約する。
+// #582 で面の角丸を rounded-surface（12px）へ置き換える。ScoreChart の外枠パネルが
+// rounded-surface + shadow-card になることを固定する。データ描画（色・ラベル等）は
 // 既存 ScoreChart.test.tsx が担保するため、本テストは外枠のトークンのみを対象とする。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
@@ -79,11 +79,25 @@ before(async () => {
 
 const render = () => renderToStaticMarkup(<ScoreChart config={config} />)
 
-test('ScoreChart: 外枠の角丸を rounded-lg に統一する', () => {
+test('ScoreChart: 外枠（面）の角丸を rounded-surface にする', () => {
   // Given/When: ScoreChart を描画する
   const html = render()
-  // Then: rounded-lg に統一されている
-  assert.ok(html.includes('rounded-lg'), 'rounded-lg を含む')
+  // Then: 外枠パネルが面のトークン rounded-surface（12px）である
+  assert.match(html, /\brounded-surface\b/, 'rounded-surface を含む')
+})
+
+test('ScoreChart: 旧角丸 rounded-lg（8px）を残さない', () => {
+  // Given/When: ScoreChart を描画する
+  const html = render()
+  // Then: 4 段にない 8px の rounded-lg は使われていない
+  assert.doesNotMatch(html, /\brounded-lg\b/, 'rounded-lg を含まない')
+})
+
+test('ScoreChart: 凡例の点は丸（rounded-full）のまま', () => {
+  // Given/When: ScoreChart を描画する
+  const html = render()
+  // Then: 丸は 4 段の置き換え対象外で rounded-full を保つ
+  assert.match(html, /\brounded-full\b/, 'rounded-full を含む')
 })
 
 test('ScoreChart: 旧 rounded-2xl を残さない', () => {

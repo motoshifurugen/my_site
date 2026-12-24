@@ -119,6 +119,13 @@ const config: Config = {
       fontSize: {
         xxs: '0.625rem',
       },
+      // 角丸の 4 段（Issue #582）。丸（rounded-full）は既定のまま使うので extend に足す。
+      borderRadius: {
+        surface: '12px',
+        press: '10px',
+        tag: '6px',
+        bar: '4px',
+      },
       boxShadow: {
         card: '0 2px 8px -2px rgba(0, 0, 0, 0.1), 0 4px 16px -4px rgba(0, 0, 0, 0.06)',
         'card-hover':

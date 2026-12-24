@@ -6,7 +6,7 @@
 
 .title {
   display: inline-block;
-  border-radius: 0.3rem 0.3rem 0 0;
+  border-radius: theme("borderRadius.tag") theme("borderRadius.tag") 0 0;
   background-color: #323e52;
   padding: 0.55rem 1rem;
   margin-top: 15px;
@@ -20,12 +20,13 @@
 }
 
 .code {
-  border-radius: 0.3rem;
+  border-radius: theme("borderRadius.press");
   padding: 1.5rem;
 }
 
 .codeWithTitle {
-  border-radius: 0 0.3rem 0.3rem 0.3rem;
+  border-radius: 0 theme("borderRadius.press") theme("borderRadius.press")
+    theme("borderRadius.press");
   padding: 1.5rem;
   margin-top: 0;
 }

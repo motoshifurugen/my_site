@@ -12,7 +12,7 @@ const ChartHeader: React.FC<ChartHeaderProps> = ({ years, totalYears }) => {
   return (
     <div>
       <div className="flex items-center">
-        <div className="h-3 w-10 rounded bg-teal bg-opacity-80"></div>
+        <div className="h-3 w-10 rounded-bar bg-teal bg-opacity-80"></div>
         <p className="ml-2">{t.skills.timeline.experiencePeriod}</p>
       </div>
       <div className="relative p-6">

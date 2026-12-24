@@ -12,7 +12,7 @@ const ChartRow: React.FC<ChartRowProps> = ({ skill, totalYears }) => {
 
   return (
     <div className="relative mb-6">
-      <div className="relative rounded-lg bg-white p-3">
+      <div className="relative rounded-surface bg-white p-3">
         <div className="dm-sans text-base font-bold">{skill.name}</div>
         <div className="dm-sans flex">
           {skill.total.toFixed(1)}
@@ -23,7 +23,7 @@ const ChartRow: React.FC<ChartRowProps> = ({ skill, totalYears }) => {
             return (
               <div
                 key={i}
-                className="absolute h-3 rounded bg-teal bg-opacity-80"
+                className="absolute h-3 rounded-bar bg-teal bg-opacity-80"
                 style={{
                   left: `${startOffset}%`,
                   width: `${width}%`,

@@ -6,11 +6,11 @@ export default function Loading() {
       {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
-          className="flex animate-pulse flex-col gap-4 rounded-lg bg-main-white p-4 dark:bg-night-black"
+          className="flex animate-pulse flex-col gap-4 rounded-surface bg-main-white p-4 dark:bg-night-black"
         >
-          <div className="h-40 w-full rounded bg-gray dark:bg-night-gray" />
-          <div className="h-5 w-3/4 rounded bg-gray dark:bg-night-gray" />
-          <div className="h-4 w-1/2 rounded bg-gray dark:bg-night-gray" />
+          <div className="h-40 w-full rounded-bar bg-gray dark:bg-night-gray" />
+          <div className="h-5 w-3/4 rounded-bar bg-gray dark:bg-night-gray" />
+          <div className="h-4 w-1/2 rounded-bar bg-gray dark:bg-night-gray" />
         </div>
       ))}
     </div>

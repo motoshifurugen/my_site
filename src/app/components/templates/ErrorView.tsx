@@ -31,7 +31,7 @@ const ErrorView: React.FC<ErrorViewProps> = ({
           alt={title}
           width={500}
           height={500}
-          className="rounded-2xl"
+          className="rounded-surface"
         />
       </div>
 
@@ -39,7 +39,7 @@ const ErrorView: React.FC<ErrorViewProps> = ({
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg bg-main-black px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
+          className="rounded-press bg-main-black px-6 py-3 font-medium text-white transition-shadow hover:shadow-lg"
         >
           {retryLabel}
         </button>
