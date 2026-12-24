@@ -127,7 +127,7 @@ export const translations: Translations = {
     },
     blog: {
       title: 'ブログ',
-      all: 'すべて',
+      clearTag: '解除',
       findOutMore: 'もっと見る',
       channels: {
         heading: '他の場所でも書いています',
@@ -325,7 +325,7 @@ export const translations: Translations = {
     },
     blog: {
       title: 'Blog',
-      all: 'All',
+      clearTag: 'Clear',
       findOutMore: 'Find Out More',
       channels: {
         heading: 'I also write in other places',

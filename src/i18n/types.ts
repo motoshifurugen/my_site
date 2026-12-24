@@ -121,7 +121,7 @@ export type TranslationKeys = {
   }
   blog: {
     title: string
-    all: string
+    clearTag: string
     findOutMore: string
     channels: {
       heading: string

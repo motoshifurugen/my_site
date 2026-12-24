@@ -13,7 +13,7 @@ const PostSearchBox: React.FC<PostSearchBoxProps> = ({ value, onChange }) => {
   const inputId = useId()
 
   return (
-    <div className="mb-4">
+    <div className="mb-6">
       <label
         htmlFor={inputId}
         className="mb-2 block text-sm font-bold text-main-black dark:text-night-white md:text-base"
