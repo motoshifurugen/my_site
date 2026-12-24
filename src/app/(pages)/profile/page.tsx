@@ -1,7 +1,6 @@
 'use client'
 
 import { useI18n } from '../../../i18n/context'
-import AnimatedLine from '../../components/atoms/AnimatedLine'
 import MainMessage from '../../components/atoms/MainMessage'
 import Article from '../../components/molecules/Article'
 import PageFace from '../../components/organisms/PageFace'
@@ -20,8 +19,6 @@ export default function Page() {
           mainMessage={<MainMessage />}
         />
       </section>
-
-      <AnimatedLine />
 
       <section className="content-wrapper container mx-auto">
         {articles.map((article, index) => (

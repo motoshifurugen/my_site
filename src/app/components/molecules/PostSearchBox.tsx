@@ -26,7 +26,7 @@ const PostSearchBox: React.FC<PostSearchBoxProps> = ({ value, onChange }) => {
         value={value}
         placeholder={t.blog.search.placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="block w-full rounded-press border border-gray bg-white px-3 py-2 text-sm text-main-black focus:border-main-black focus:outline-none dark:border-night-black dark:bg-main-white md:text-base"
+        className="block w-full rounded-press bg-white px-3 py-2 text-sm text-main-black focus:outline focus:outline-2 focus:outline-teal dark:bg-main-white dark:focus:outline-night-teal md:text-base"
       />
     </div>
   )

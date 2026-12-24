@@ -26,9 +26,9 @@ const InputLongText: React.FC<InputLongTextProps> = ({
         rows={rows}
         className="
           noto-sans-jp block
-          w-full rounded-press border
-          border-gray bg-white px-3 py-2 text-sm
-          focus:border-main-black focus:outline-none md:py-4 md:text-base"
+          w-full rounded-press bg-main-white px-3 py-2 text-sm
+          focus:outline focus:outline-2 focus:outline-teal
+          dark:focus:outline-night-teal md:py-4 md:text-base"
       ></textarea>
     </div>
   )

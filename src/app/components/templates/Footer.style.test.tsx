@@ -8,8 +8,7 @@
 //
 // Footer は useI18n（@/i18n）に依存するため、既存 Header.stagger.test.tsx と同様に
 // 実際の I18nProvider でラップする。renderToStaticMarkup は useEffect を実行しないため
-// ロケールは defaultLocale（ja）のまま。next/link と、内部の AnimatedLine が使う
-// next/navigation(usePathname) は resolve フックでモックへ張り替える。
+// ロケールは defaultLocale（ja）のまま。next/link は resolve フックでモックへ張り替える。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 // 実装前は国旗絵文字・text-xxs のままのため RED、実装後に GREEN を期待する。
@@ -26,10 +25,6 @@ const linkMock =
     "export default function Link(props){return React.createElement('a',{href:props.href,className:props.className,target:props.target,rel:props.rel},props.children)}",
   )
 
-const navMock =
-  'data:text/javascript,' +
-  encodeURIComponent("export function usePathname(){return '/'}")
-
 const resolveHook = `
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.endsWith('.css')) {
@@ -37,9 +32,6 @@ export async function resolve(specifier, context, nextResolve) {
   }
   if (specifier === 'next/link') {
     return { url: ${JSON.stringify(linkMock)}, shortCircuit: true }
-  }
-  if (specifier === 'next/navigation') {
-    return { url: ${JSON.stringify(navMock)}, shortCircuit: true }
   }
   return nextResolve(specifier, context)
 }

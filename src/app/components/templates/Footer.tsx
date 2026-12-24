@@ -8,7 +8,6 @@ import Link from 'next/link'
 import { FaGithub } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import { SiZenn } from 'react-icons/si'
-import AnimatedLine from '../atoms/AnimatedLine'
 import BeachDecorations from '../atoms/BeachDecorations'
 
 const iconLinks = [
@@ -25,14 +24,10 @@ export default function Footer() {
   return (
     <div className="relative z-20 bg-sand py-10 dark:bg-night-black">
       <BeachDecorations />
-      {/* 砂浜と干渉するため AnimatedLine はダークのみ表示（#228） */}
-      <div className="hidden dark:block">
-        <AnimatedLine />
-      </div>
       <footer>
         <div className="container mx-auto p-4">
-          <div className="container mt-4 h-auto md:flex md:h-32">
-            <div className="rightFooter w-full select-none md:w-3/4">
+          <div className="container mt-4 h-auto md:flex md:h-32 md:gap-16">
+            <div className="rightFooter mb-8 w-full select-none md:mb-0 md:w-3/4">
               <p className="mb-1 text-lg md:mb-3">Motoshi Furugen</p>
               <p className="flex items-center">
                 {t.footer.cities.oka}
@@ -53,14 +48,6 @@ export default function Footer() {
                 {t.footer.cities.bcd}
               </p>
             </div>
-            <div
-              className="
-              my-4 border-l-0
-              border-t-2 opacity-40
-              md:mx-8
-              md:my-0 md:border-l-2 md:border-t-0
-            "
-            ></div>
             <div className="leftFooter flex w-full flex-col justify-between md:w-1/4">
               <div className="mb-6 flex items-center space-x-6 md:mb-0">
                 {iconLinks.map(({ href, Icon, label }) => (

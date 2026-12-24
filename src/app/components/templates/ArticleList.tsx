@@ -1,6 +1,5 @@
 'use client'
 
-import AnimatedLine from '@/app/components/atoms/AnimatedLine'
 import PostSearchBox from '@/app/components/molecules/PostSearchBox'
 import TagCountList from '@/app/components/molecules/TagCountList'
 import BlogGrid from '@/app/components/organisms/BlogGrid'
@@ -126,8 +125,6 @@ const ArticleList: React.FC<ArticleListProps> = ({ initialPosts }) => {
       <section>
         <PageFace title={t.blog.title} subtitle="" />
       </section>
-
-      <AnimatedLine />
 
       <section className="mx-auto w-full max-w-screen-lg px-4 md:px-10">
         <ChannelLinks />

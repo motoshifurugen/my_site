@@ -26,10 +26,9 @@ const TextArrowLinkButton: React.FC<TextArrowLinkButtonProps> = ({
         className="
           relative ml-5 flex size-8 shrink-0
           items-center justify-center
-          rounded-full border
-          border-main-black border-opacity-20
+          rounded-full bg-white
           align-middle text-xs text-main-black
-          dark:border-main-white dark:text-main-white"
+          dark:bg-night-gray dark:text-main-white"
       >
         <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
           <FontAwesomeIcon icon={faArrowRight} />
