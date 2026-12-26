@@ -790,6 +790,7 @@ const ChapterPlayer = () => {
         >
           <span className="relative z-10 flex items-center gap-2">
             <svg
+              aria-hidden="true"
               className="size-5"
               fill="none"
               stroke="currentColor"
@@ -848,6 +849,7 @@ const ChapterPlayer = () => {
                   aria-label="Close"
                 >
                   <svg
+                    aria-hidden="true"
                     className="size-6"
                     fill="none"
                     stroke="currentColor"
@@ -1049,6 +1051,7 @@ const ChapterPlayer = () => {
                       >
                         {isSelected ? (
                           <svg
+                            aria-hidden="true"
                             className="size-5 text-white md:size-4"
                             fill="none"
                             stroke="currentColor"
@@ -1063,6 +1066,7 @@ const ChapterPlayer = () => {
                           </svg>
                         ) : (
                           <svg
+                            aria-hidden="true"
                             className="size-5 text-white md:size-4"
                             fill="none"
                             stroke="currentColor"
