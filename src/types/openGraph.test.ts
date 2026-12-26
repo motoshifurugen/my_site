@@ -1,18 +1,18 @@
 // /api/og-fetch の応答の型 OpenGraphData の契約テスト。
 // 以前は OpenGraphFetcher（渡す側）と EmbedArticle（受け取る側）が別々に
 // `ogImage?: { url: string }` と宣言していて、実際の応答（配列）と食い違っていた。
-// 型の宣言を src/types/openGraph.ts の 1 か所に固定し、open-graph-scraper の result を
-// そのまま代入できること（npx tsc --noEmit で検査される）を確かめる。
+// 型の宣言を src/types/openGraph.ts の 1 か所に固定し、route が返す extractOpenGraph の
+// 戻り値をそのまま代入できること（npx tsc --noEmit で検査される）を確かめる。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 
+import { extractOpenGraph } from '@/app/api/og-fetch/extractOpenGraph'
 import { embedOgImageUrl } from '@/app/components/molecules/embedArticleUrls'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import type { OgObject } from 'open-graph-scraper/types'
 
 import type { OpenGraphData } from './openGraph'
 
@@ -34,12 +34,13 @@ const sourceFiles = (dir: string): string[] =>
       : []
   })
 
-test('OpenGraphData: open-graph-scraper の result をそのまま受け取れる', () => {
-  // Given: route.tsx は ogs の result をそのまま返す。ogImage は配列
-  const result: OgObject = {
-    ogTitle: 'Example Title',
-    ogImage: [{ url: 'https://example.com/og.png' }],
-  }
+test('OpenGraphData: extractOpenGraph の戻り値をそのまま受け取れる', () => {
+  // Given: route.tsx は extractOpenGraph の戻り値を返す。ogImage は配列
+  const result = extractOpenGraph(
+    '<html><head><meta property="og:image" content="/og.png"></head></html>',
+    'https://example.com/page',
+    'https://example.com/page',
+  )
   // When: 型が食い違うと、この代入が tsc で通らない
   const ogData: OpenGraphData = result
   // Then

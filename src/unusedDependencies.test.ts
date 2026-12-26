@@ -1,13 +1,15 @@
 // どこからも import していない esprima、iconv-lite、@fortawesome/free-regular-svg-icons を
 // 直接の依存から外したことを固定するテスト（Issue #541）。
+// あわせて、#603 で /api/og-fetch の OGP 取得を自前にし、open-graph-scraper と、その配下で
+// high の脆弱性を持つ domutils を引く cheerio を依存の木から外したことも固定する。
 //
-// esprima は escodegen と gray-matter の js-yaml が、iconv-lite は open-graph-scraper が
-// 依存として持つので、lockfile の node_modules/ には残ってよい。ここでは root に書かれて
-// いないことだけを見る。devDependencies へ移すだけだと `npm ls --depth=0` に出るので、
-// そちらも見る。
+// esprima は escodegen と gray-matter の js-yaml が依存として持つので、lockfile の
+// node_modules/ には残ってよい。esprima・iconv-lite・free-regular-svg-icons については root に
+// 書かれていないことだけを見る。devDependencies へ移すだけだと `npm ls --depth=0` に出るので、
+// そちらも見る。open-graph-scraper と cheerio は lockfile のどの node_modules/ にも無いことまで見る。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
-// 実装前は dependencies に残っているので RED、実装後に GREEN。
+// 実装前は dependencies・lockfile に残っているので RED、実装後に GREEN。
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -20,7 +22,10 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const ESPRIMA = 'esprima'
 const ICONV_LITE = 'iconv-lite'
 const FREE_REGULAR = '@fortawesome/free-regular-svg-icons'
-const UNUSED = [ESPRIMA, ICONV_LITE, FREE_REGULAR]
+const OPEN_GRAPH_SCRAPER = 'open-graph-scraper'
+const CHEERIO = 'cheerio'
+const REMOVED_FROM_TREE = [OPEN_GRAPH_SCRAPER, CHEERIO]
+const UNUSED = [ESPRIMA, ICONV_LITE, FREE_REGULAR, ...REMOVED_FROM_TREE]
 
 interface LockPackage {
   dependencies?: Record<string, string>
@@ -105,3 +110,17 @@ test(`package-lock.json: node_modules/${FREE_REGULAR} が無い`, () => {
   // Then
   assert.equal(entry, undefined)
 })
+
+for (const name of REMOVED_FROM_TREE) {
+  test(`package-lock.json: どの node_modules/ にも ${name} が無い`, () => {
+    // Given: lockfile の packages の項目すべて（ネストした node_modules も含む）
+    const { packages } = loadLockfile()
+    // When
+    const entries = Object.keys(packages).filter(
+      (key) =>
+        key === `node_modules/${name}` || key.endsWith(`/node_modules/${name}`),
+    )
+    // Then
+    assert.deepEqual(entries, [])
+  })
+}
