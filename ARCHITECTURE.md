@@ -472,6 +472,7 @@ No server component fetches an external API. The blog pages read the local MDX f
 - `GET /api/tanka-likes?tweetId={id}` - Get the like count of a poem and whether the client IP has liked it
 - `POST /api/tanka-likes` - Body `{ tweetId, liked }`. Adds the like of the client IP when `liked` is `true`, and removes it when `liked` is `false`
   - 400 with `{ error }` when the body is not JSON, or `liked` is not a boolean
+  - 429 with `{ error }` when the client IP exceeds the rate limit (`tankaLikes` in `src/app/api/utils/rateLimit.ts`). No like is added or removed
   - 404 with `{ error }` when no poem has the `tweetId`
 
 Both `/api/tanka-likes` endpoints return `{ tweetId, likeCount, isLiked }`. They get 400 with `{ error }` when `tweetId` is missing, is not a string of digits only, or is greater than `9223372036854775807` (the BIGINT maximum) (`src/app/api/tanka-likes/tweetIdValidation.ts`)

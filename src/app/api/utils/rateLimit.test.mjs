@@ -113,10 +113,10 @@ describe('api/utils/rateLimit.ts checkRateLimit（Issue #158: レート制限契
     assert.equal(typeof RATE_LIMITS, 'object')
   })
 
-  it('RATE_LIMITS に likes / highscore の { max, windowSeconds } が定義されている', () => {
+  it('RATE_LIMITS に likes / highscore / tankaLikes の { max, windowSeconds } が定義されている', () => {
     // Given: endpoint ごとの方針を 1 箇所に集約する設計
-    // Then: likes / highscore の閾値が正の整数で存在する
-    for (const key of ['likes', 'highscore']) {
+    // Then: likes / highscore / tankaLikes の閾値が正の整数で存在する
+    for (const key of ['likes', 'highscore', 'tankaLikes']) {
       assert.ok(RATE_LIMITS[key], `${key} が定義されているべき`)
       assert.equal(Number.isInteger(RATE_LIMITS[key].max), true)
       assert.ok(RATE_LIMITS[key].max > 0)
@@ -153,6 +153,18 @@ describe('api/utils/rateLimit.ts checkRateLimit（Issue #158: レート制限契
     assert.equal(params.endpoint_param, 'highscore')
     assert.equal(params.max_requests, RATE_LIMITS.highscore.max)
     assert.equal(params.window_seconds, RATE_LIMITS.highscore.windowSeconds)
+  })
+
+  it('tankaLikes は 60 秒に 30 回の閾値で RPC に渡される（Issue #608）', async () => {
+    // Given: POST /api/tanka-likes が使う endpoint tankaLikes の呼び出し
+    // When: checkRateLimit を呼ぶ
+    // Then: endpoint_param は tankaLikes、閾値は max 30・window 60 秒
+    setFixture({ rpcData: true })
+    await checkRateLimit('198.51.100.9', 'tankaLikes')
+    const { params } = globalThis.__RATE_LIMIT_FIXTURE__.rpcArgs
+    assert.equal(params.endpoint_param, 'tankaLikes')
+    assert.equal(params.max_requests, 30)
+    assert.equal(params.window_seconds, 60)
   })
 
   it('RPC がエラーを返したらフェイルオープン（true）＋ warn で可視化', async () => {

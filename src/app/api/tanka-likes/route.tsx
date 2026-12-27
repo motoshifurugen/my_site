@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { getClientIP } from '../utils/clientIp'
+import { checkRateLimit } from '../utils/rateLimit'
 import { parseTweetId } from './tweetIdValidation'
 
 export async function GET(request: NextRequest) {
@@ -111,6 +112,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'likedパラメータが必要です' },
         { status: 400 },
+      )
+    }
+
+    // (IP, endpoint) 単位のレート制限。上限到達時は書込みせず 429 を返す
+    const allowed = await checkRateLimit(userIP, 'tankaLikes')
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'リクエストが多すぎます。しばらくしてから再試行してください' },
+        { status: 429 },
       )
     }
 

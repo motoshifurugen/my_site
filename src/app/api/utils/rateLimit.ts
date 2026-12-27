@@ -16,6 +16,7 @@ export interface RateLimitRule {
 export const RATE_LIMITS = {
   likes: { max: 30, windowSeconds: 60 },
   highscore: { max: 10, windowSeconds: 60 },
+  tankaLikes: { max: 30, windowSeconds: 60 },
 } satisfies Record<string, RateLimitRule>
 
 export type RateLimitEndpoint = keyof typeof RATE_LIMITS
