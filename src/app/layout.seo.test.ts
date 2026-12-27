@@ -4,7 +4,7 @@
 // metadata 1 か所で、全ページの canonical と OG / Twitter メタをまかなう:
 //   - metadataBase に SITE_URL（basePath 込み）を置く
 //   - alternates.canonical と openGraph.url（baseOpenGraph 内）を './' で書く。
-//     Next 14.2.35 は './' を表示中ページの pathname で解決するので、ページごとの URL になる
+//     Next 16.5.3 は './' を表示中ページの pathname で解決するので、ページごとの URL になる
 //   - openGraph / twitter に title / description を書かない。Next がページの値を引き継ぐ
 // 既存の title / description / icons は変えない。
 //
