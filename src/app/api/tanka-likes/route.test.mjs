@@ -9,6 +9,10 @@
 // Issue #394: BIGINT に収まらない tweetId と、JSON でない本文を 400 で拒否し、Supabase を読まない。
 // tweetIdValidation は外部に依存しないので、モックにせず本物を JS へ変換して通す。
 //
+// Issue #608: POST は入力検査のあと、短歌の確認より前に checkRateLimit（endpoint tankaLikes）を呼び、
+// 拒否されたら 429 を返して tanka_likes へ書き込まない。likes/route.test.mjs と同じく
+// ../utils/rateLimit をモックへ張り替え、呼び出しを fixture.rateLimitCalls に記録する。
+//
 // 実行: `node --import tsx --test src/app/api/tanka-likes/route.test.mjs`
 
 import assert from 'node:assert/strict'
@@ -29,6 +33,7 @@ const TWEET_ID_VALIDATION_BUILD = path.join(
 const SUPABASE_MOCK = path.join(__dirname, '.supabase.test-mock.mjs')
 const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 const CLIENTIP_MOCK = path.join(__dirname, '.clientIp.test-mock.mjs')
+const RATELIMIT_MOCK = path.join(__dirname, '.rateLimit.test-mock.mjs')
 
 const CLIENT_IP = '203.0.113.5'
 
@@ -96,6 +101,16 @@ const CLIENTIP_MOCK_CODE = `
 export function getClientIP() { return '${CLIENT_IP}' }
 `
 
+// 本物の checkRateLimit と同じく (ip, endpoint) を受けて許可なら true を返す。
+// 呼ばれた回数も見たいので、引数を配列に積む。
+const RATELIMIT_MOCK_CODE = `
+export async function checkRateLimit(ip, endpoint) {
+  const fx = globalThis.__TANKA_LIKES_TEST_FIXTURE__
+  fx.rateLimitCalls.push({ ip, endpoint })
+  return fx.allow
+}
+`
+
 const transpile = (srcPath) =>
   ts.transpileModule(fs.readFileSync(srcPath, 'utf8'), {
     compilerOptions: {
@@ -111,6 +126,7 @@ const loadModule = async () => {
   fs.writeFileSync(SUPABASE_MOCK, SUPABASE_MOCK_CODE)
   fs.writeFileSync(NEXT_MOCK, NEXT_MOCK_CODE)
   fs.writeFileSync(CLIENTIP_MOCK, CLIENTIP_MOCK_CODE)
+  fs.writeFileSync(RATELIMIT_MOCK, RATELIMIT_MOCK_CODE)
   fs.writeFileSync(
     TWEET_ID_VALIDATION_BUILD,
     transpile(TWEET_ID_VALIDATION_SRC),
@@ -120,6 +136,7 @@ const loadModule = async () => {
     .replaceAll('@supabase/supabase-js', toRel(SUPABASE_MOCK))
     .replaceAll('next/server', toRel(NEXT_MOCK))
     .replaceAll('../utils/clientIp', toRel(CLIENTIP_MOCK))
+    .replaceAll('../utils/rateLimit', toRel(RATELIMIT_MOCK))
     .replaceAll('./tweetIdValidation', toRel(TWEET_ID_VALIDATION_BUILD))
   fs.writeFileSync(ROUTE_BUILD, code)
 
@@ -134,6 +151,8 @@ const setFixture = (overrides) => {
     insert: { data: [{}], error: null },
     delete: { error: null },
     calls: [],
+    allow: true,
+    rateLimitCalls: [],
     ...overrides,
   }
   return globalThis.__TANKA_LIKES_TEST_FIXTURE__
@@ -190,6 +209,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       SUPABASE_MOCK,
       NEXT_MOCK,
       CLIENTIP_MOCK,
+      RATELIMIT_MOCK,
     ]) {
       if (fs.existsSync(f)) fs.rmSync(f)
     }
@@ -328,6 +348,17 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       assert.equal(status, 500)
       assert.equal(body.error, 'いいね数の取得に失敗しました')
     })
+
+    it('GET は読むだけなので checkRateLimit を呼ばず、拒否される状態でも 200 を返す（Issue #608）', async () => {
+      // Given: checkRateLimit が拒否する状態
+      // When: 正しい tweetId で GET を呼ぶ
+      // Then: status 200・checkRateLimit は呼ばれない
+      const { status, fixture } = await callGet('?tweetId=123', {
+        allow: false,
+      })
+      assert.equal(status, 200)
+      assert.deepEqual(fixture.rateLimitCalls, [])
+    })
   })
 
   describe('POST', () => {
@@ -354,21 +385,22 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       assert.equal(typeof POST, 'function')
     })
 
-    it('tweetId が無いときは 400 を返し、Supabase を読まない', async () => {
+    it('tweetId が無いときは 400 を返し、Supabase も checkRateLimit も呼ばない', async () => {
       // Given: body に tweetId が無い
       // When: POST を呼ぶ
-      // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+      // Then: status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
       const { status, body, fixture } = await callPost({ liked: true })
       assert.equal(status, 400)
       assert.equal(body.error, 'tweetIdが必要です')
       assert.equal(fixture.calls.length, 0)
+      assert.deepEqual(fixture.rateLimitCalls, [])
     })
 
     for (const { label, value } of INVALID_TWEET_IDS) {
-      it(`tweetId が${label}のときは 400 を返し、Supabase を読まない`, async () => {
+      it(`tweetId が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない`, async () => {
         // Given: 数字だけでないか、BIGINT の上限を超える tweetId と、正しい liked
         // When: POST を呼ぶ
-        // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+        // Then: status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
         const { status, body, fixture } = await callPost({
           tweetId: value,
           liked: true,
@@ -376,6 +408,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         assert.equal(status, 400)
         assert.equal(body.error, 'tweetIdが必要です')
         assert.equal(fixture.calls.length, 0)
+        assert.deepEqual(fixture.rateLimitCalls, [])
       })
     }
 
@@ -387,14 +420,15 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         rawBody: '{"tweetId":"123","liked":true',
       },
     ]) {
-      it(`本文が${label}のときは 400 を返し、Supabase を読まない`, async () => {
+      it(`本文が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない`, async () => {
         // Given: request.json() が失敗する本文
         // When: POST を呼ぶ
-        // Then: status 400・error='リクエストボディが不正です'・from() は呼ばれない
+        // Then: status 400・error='リクエストボディが不正です'・from() も checkRateLimit も呼ばれない
         const { status, body, fixture } = await callPostRaw(rawBody)
         assert.equal(status, 400)
         assert.equal(body.error, 'リクエストボディが不正です')
         assert.equal(fixture.calls.length, 0)
+        assert.deepEqual(fixture.rateLimitCalls, [])
       })
     }
 
@@ -407,21 +441,22 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         body: { data: { tweetId: '123', liked: true } },
       },
     ]) {
-      it(`本文が${label}のときは tweetId が無いものとして 400 を返し、Supabase を読まない`, async () => {
+      it(`本文が${label}のときは tweetId が無いものとして 400 を返し、Supabase も checkRateLimit も呼ばない`, async () => {
         // Given: JSON だが、root に tweetId が無い本文
         // When: POST を呼ぶ
-        // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+        // Then: status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
         const { status, body, fixture } = await callPost(requestBody)
         assert.equal(status, 400)
         assert.equal(body.error, 'tweetIdが必要です')
         assert.equal(fixture.calls.length, 0)
+        assert.deepEqual(fixture.rateLimitCalls, [])
       })
     }
 
-    it('tweetId が JSON の数値のときは 400 を返し、Supabase を読まない', async () => {
+    it('tweetId が JSON の数値のときは 400 を返し、Supabase も checkRateLimit も呼ばない', async () => {
       // Given: 文字列でない tweetId と正しい liked
       // When: POST を呼ぶ
-      // Then: status 400・error='tweetIdが必要です'・from() は呼ばれない
+      // Then: status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
       const { status, body, fixture } = await callPost({
         tweetId: 123,
         liked: true,
@@ -429,6 +464,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       assert.equal(status, 400)
       assert.equal(body.error, 'tweetIdが必要です')
       assert.equal(fixture.calls.length, 0)
+      assert.deepEqual(fixture.rateLimitCalls, [])
     })
 
     it('tweetId が BIGINT の上限ちょうどのときは 200 を返す', async () => {
@@ -450,14 +486,15 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
     ]
 
     for (const { label, body: requestBody } of INVALID_LIKED) {
-      it(`liked が${label}のときは 400 を返し、Supabase を読まない`, async () => {
+      it(`liked が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない`, async () => {
         // Given: 正しい tweetId と boolean でない liked
         // When: POST を呼ぶ
-        // Then: status 400・error='likedパラメータが必要です'・from() は呼ばれない
+        // Then: status 400・error='likedパラメータが必要です'・from() も checkRateLimit も呼ばれない
         const { status, body, fixture } = await callPost(requestBody)
         assert.equal(status, 400)
         assert.equal(body.error, 'likedパラメータが必要です')
         assert.equal(fixture.calls.length, 0)
+        assert.deepEqual(fixture.rateLimitCalls, [])
       })
     }
 
@@ -477,6 +514,58 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
         })
       })
     }
+
+    for (const liked of [true, false]) {
+      it(`レート制限に達したら liked=${liked} でも 429 と { error } を返し、短歌の確認も書き込みもしない（Issue #608）`, async () => {
+        // Given: 正しい body だが、checkRateLimit が拒否する
+        // When: POST を呼ぶ
+        // Then: status 429・本文は error だけ・from() は 1 件も呼ばれない（tanka の確認・insert・delete なし）
+        const { status, body, fixture } = await callPost(
+          { tweetId: '123', liked },
+          { allow: false },
+        )
+        assert.equal(status, 429)
+        assert.deepEqual(Object.keys(body), ['error'])
+        assert.equal(typeof body.error, 'string')
+        assert.ok(body.error.length > 0)
+        assert.deepEqual(fixture.calls, [])
+        assert.deepEqual(fixture.rateLimitCalls, [
+          { ip: CLIENT_IP, endpoint: 'tankaLikes' },
+        ])
+      })
+    }
+
+    it('許可されたら checkRateLimit をクライアント IP と endpoint tankaLikes で 1 回呼び、insert して 200 を返す（Issue #608）', async () => {
+      // Given: 正しい body（liked=true）で、checkRateLimit は許可する
+      // When: POST を呼ぶ
+      // Then: status 200・isLiked=true・checkRateLimit は (CLIENT_IP, 'tankaLikes') で 1 回・insert は 1 回
+      const { status, body, fixture } = await callPost(
+        { tweetId: '123', liked: true },
+        { allow: true },
+      )
+      assert.equal(status, 200)
+      assert.equal(body.isLiked, true)
+      assert.deepEqual(fixture.rateLimitCalls, [
+        { ip: CLIENT_IP, endpoint: 'tankaLikes' },
+      ])
+      assert.equal(callsOf(fixture, 'insert').length, 1)
+    })
+
+    it('許可されたら liked=false でも checkRateLimit を endpoint tankaLikes で 1 回呼び、delete して 200 を返す（Issue #608）', async () => {
+      // Given: 正しい body（liked=false）で、checkRateLimit は許可する
+      // When: POST を呼ぶ
+      // Then: status 200・isLiked=false・checkRateLimit は (CLIENT_IP, 'tankaLikes') で 1 回・delete は 1 回
+      const { status, body, fixture } = await callPost(
+        { tweetId: '123', liked: false },
+        { allow: true },
+      )
+      assert.equal(status, 200)
+      assert.equal(body.isLiked, false)
+      assert.deepEqual(fixture.rateLimitCalls, [
+        { ip: CLIENT_IP, endpoint: 'tankaLikes' },
+      ])
+      assert.equal(callsOf(fixture, 'delete').length, 1)
+    })
 
     it('tanka に行が無いときは 404 を返し、いいねを書き込まない', async () => {
       // Given: tanka の存在確認が data=null を返す
