@@ -441,6 +441,21 @@ describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・�
       assert.equal(status, 200)
       assert.equal(body.ogTitle, '日本')
     })
+
+    it('content-type の charset を TextDecoder が知らなければ、本文を utf-8 で文字にする', async () => {
+      // Given: og:title が utf-8 の「日本」で、content-type の charset は x-unknown
+      const bytes = encode(
+        '<html><head><meta property="og:title" content="日本"></head></html>',
+      )
+      const { respond } = htmlResponder(bytes, {
+        headers: { 'content-type': 'text/html; charset=x-unknown' },
+      })
+      // When
+      const { status, body } = await callGet(URL_QUERY, { respond })
+      // Then
+      assert.equal(status, 200)
+      assert.equal(body.ogTitle, '日本')
+    })
   })
 
   describe('取得の失敗', () => {

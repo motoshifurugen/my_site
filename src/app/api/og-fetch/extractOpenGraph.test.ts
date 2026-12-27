@@ -10,7 +10,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { extractOpenGraph, findMetaCharset } from './extractOpenGraph'
+import {
+  charsetFromContentType,
+  extractOpenGraph,
+  findMetaCharset,
+} from './extractOpenGraph'
 
 const REQUEST_URL = 'https://example.com/requested'
 
@@ -407,6 +411,30 @@ describe('findMetaCharset: <meta http-equiv="Content-Type"> の charset', () => 
       const charset = findMetaCharset(html)
       // Then
       assert.equal(charset, 'Shift_JIS')
+    })
+  }
+})
+
+describe('charsetFromContentType: content-type の charset', () => {
+  const cases: [string | null, string | undefined][] = [
+    [null, undefined],
+    ['', undefined],
+    ['text/html', undefined],
+    ['text/html; charset=', undefined],
+    ['text/html; charset=UTF-8', 'UTF-8'],
+    ['text/html;charset=Shift_JIS', 'Shift_JIS'],
+    ['text/html; CHARSET=euc-jp', 'euc-jp'],
+    ['text/html; charset="Shift_JIS"', 'Shift_JIS'],
+    ["text/html; charset='utf-8'", 'utf-8'],
+    ['text/html; charset=utf-8; foo=bar', 'utf-8'],
+  ]
+  for (const [contentType, expected] of cases) {
+    it(`${JSON.stringify(contentType)} から ${String(expected)} を返す`, () => {
+      // Given: contentType
+      // When
+      const charset = charsetFromContentType(contentType)
+      // Then
+      assert.equal(charset, expected)
     })
   }
 })
