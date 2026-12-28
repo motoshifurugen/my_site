@@ -190,3 +190,10 @@ test('ScoreChart: データ線に config.colors の色を用いる', () => {
   // Then: スキル色がストロークとして出力される
   assert.ok(html.includes('#008080'))
 })
+
+test('ScoreChart: グラフの svg を role="img" にし、title を名前にする', () => {
+  // Given/When: config を描画
+  const html = render(configDecimal)
+  // Then: 支援技術が svg を「Decimal Chart」という図として読む
+  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Decimal Chart"/)
+})
