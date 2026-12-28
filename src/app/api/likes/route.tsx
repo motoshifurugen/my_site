@@ -1,6 +1,7 @@
 // app/api/likes/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { getClientIP } from '../utils/clientIp'
+import { postExists } from '../utils/getPostData'
 import { checkRateLimit } from '../utils/rateLimit'
 import { parseArticleId } from './articleIdValidation'
 import {
@@ -13,6 +14,8 @@ import {
 const GITHUB_OWNER = process.env.GITHUB_OWNER || ''
 const GITHUB_REPO = process.env.GITHUB_REPO || ''
 
+const POST_NOT_FOUND_ERROR = '記事が見つかりません'
+
 export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url)
@@ -23,6 +26,11 @@ export async function GET(request: NextRequest) {
         { error: parsedArticleId.error },
         { status: 400 },
       )
+    }
+
+    // Issue が無いと getLikeCount が作るので、記事と関係の無い likes-* Issue を作らないよう先に確かめる
+    if (!postExists(parsedArticleId.articleId)) {
+      return NextResponse.json({ error: POST_NOT_FOUND_ERROR }, { status: 404 })
     }
 
     // GitHub Issueからいいね数を取得
@@ -56,6 +64,11 @@ export async function POST(request: NextRequest) {
   const parsedArticleId = parseArticleId(rawArticleId)
   if (!parsedArticleId.ok) {
     return NextResponse.json({ error: parsedArticleId.error }, { status: 400 })
+  }
+
+  // 記事の無い ID ではレート制限の枠も消費させず、Issue も作らない
+  if (!postExists(parsedArticleId.articleId)) {
+    return NextResponse.json({ error: POST_NOT_FOUND_ERROR }, { status: 404 })
   }
 
   // 改ざん入力を拒否する（liked は boolean のみ受理）

@@ -16,6 +16,12 @@
 //
 // Issue #386: GET と POST は形式に合わない articleId を 400 で拒否し、octokit も
 // checkRateLimit も呼ばない。articleIdValidation は外部に依存しないので、本物を JS へ変換して通す。
+//
+// Issue #614: 形式に合っても記事の無い articleId では、GET も POST も 404 を返し、
+// Issue を作らない（octokit を呼ばない）。POST は checkRateLimit も呼ばない。
+// 本物の getPostData は src/posts のファイルを見るので、ほかの依存と同じく
+// ../utils/getPostData もモックへ張り替え、記事の有無を fixture.postExists で切り替える。
+// 既定は「記事あり」なので、それより前のテストは記事のある articleId のまま通る。
 
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -37,6 +43,7 @@ const GITHUB_LIKES_MOCK = path.join(__dirname, '.githubLikes.test-mock.mjs')
 const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 const CLIENTIP_MOCK = path.join(__dirname, '.clientIp.test-mock.mjs')
 const RATELIMIT_MOCK = path.join(__dirname, '.rateLimit.test-mock.mjs')
+const GETPOSTDATA_MOCK = path.join(__dirname, '.getPostData.test-mock.mjs')
 
 // githubLikes をまるごとモックする。route が使う octokit / parseLikeCount /
 // likeIssueTitle / LIKES_ISSUE_LABEL を提供し、octokit の戻り値と失敗を fixture から切り替え、
@@ -119,6 +126,16 @@ export async function checkRateLimit(ip, endpoint) {
 }
 `
 
+// 本物の postExists と同じく同期で boolean を返す。引数は octokit 用の fixture.calls と
+// 分けて記録する。分けないと、deepEqual(fixture.calls, []) が「GitHub に触れない」を表せなくなる。
+const GETPOSTDATA_MOCK_CODE = `
+export function postExists(slug) {
+  const f = globalThis.__LIKES_FIXTURE__
+  f.postExistsArgs.push([slug])
+  return f.postExists
+}
+`
+
 const transpile = (srcPath) =>
   ts.transpileModule(fs.readFileSync(srcPath, 'utf8'), {
     compilerOptions: {
@@ -135,6 +152,7 @@ const loadModule = async () => {
   fs.writeFileSync(NEXT_MOCK, NEXT_MOCK_CODE)
   fs.writeFileSync(CLIENTIP_MOCK, CLIENTIP_MOCK_CODE)
   fs.writeFileSync(RATELIMIT_MOCK, RATELIMIT_MOCK_CODE)
+  fs.writeFileSync(GETPOSTDATA_MOCK, GETPOSTDATA_MOCK_CODE)
   fs.writeFileSync(
     ARTICLE_ID_VALIDATION_BUILD,
     transpile(ARTICLE_ID_VALIDATION_SRC),
@@ -145,6 +163,7 @@ const loadModule = async () => {
     .replaceAll('./githubLikes', toRel(GITHUB_LIKES_MOCK))
     .replaceAll('../utils/clientIp', toRel(CLIENTIP_MOCK))
     .replaceAll('../utils/rateLimit', toRel(RATELIMIT_MOCK))
+    .replaceAll('../utils/getPostData', toRel(GETPOSTDATA_MOCK))
     .replaceAll('./articleIdValidation', toRel(ARTICLE_ID_VALIDATION_BUILD))
   fs.writeFileSync(ROUTE_BUILD, routeCode)
 
@@ -168,6 +187,7 @@ const cleanupBuildFiles = () => {
     NEXT_MOCK,
     CLIENTIP_MOCK,
     RATELIMIT_MOCK,
+    GETPOSTDATA_MOCK,
   ]) {
     if (fs.existsSync(f)) fs.rmSync(f)
   }
@@ -196,6 +216,8 @@ describe('api/likes/route.tsx POST（Issue #158: 入力検証 + レート制限�
       allow: true,
       throwError: false,
       calls: [],
+      postExists: true,
+      postExistsArgs: [],
       ...fixture,
     }
     const request =
@@ -406,6 +428,53 @@ describe('api/likes/route.tsx POST（Issue #158: 入力検証 + レート制限�
     assert.deepEqual(body, { error: 'いいね数の更新に失敗しました' })
     assert.equal(argsOf(fixture, 'issues.update').length, 1)
   })
+
+  it('記事の無い articleId なら 404 と { error } を返し、octokit も checkRateLimit も呼ばない（Issue #614）', async () => {
+    // Given: 形式に合う articleId だが記事が無い。Issue も無く、レート制限は許可、liked も正しい
+    //        （記事の確認が無ければ、Issue を作って更新まで進む状態）
+    // When: liked=true を投稿する
+    const { status, body, fixture } = await callPost(
+      { articleId: 'no-such-post', liked: true },
+      { issues: [], postExists: false },
+    )
+    // Then: 404 で { error } だけを返し、GitHub へもレート制限へも触れない
+    assert.equal(status, 404)
+    assert.deepEqual(Object.keys(body), ['error'])
+    assert.equal(typeof body.error, 'string')
+    assert.notEqual(body.error, '')
+    assert.deepEqual(fixture.calls, [])
+    assert.equal(fixture.rateLimitArgs, undefined)
+    assert.deepEqual(fixture.postExistsArgs, [['no-such-post']])
+  })
+
+  it('形式に合わない articleId は、記事の有無を調べる前に 400 で拒否する（Issue #614）', async () => {
+    // Given: articleId が形式に合わず、記事も無い
+    // When: 投稿する
+    const { status, body, fixture } = await callPost(
+      { articleId: 'a b', liked: true },
+      { postExists: false },
+    )
+    // Then: 404 ではなく形式違いの 400。記事の有無は調べず、GitHub へもレート制限へも触れない
+    assert.equal(status, 400)
+    assert.equal(body.error, FORMAT_ERROR)
+    assert.deepEqual(fixture.postExistsArgs, [])
+    assert.deepEqual(fixture.calls, [])
+    assert.equal(fixture.rateLimitArgs, undefined)
+  })
+
+  it('記事のある articleId は、記事を確かめたうえで今どおり更新して 200 を返す（Issue #614）', async () => {
+    // Given: 記事があり、その Issue は 5 いいね
+    // When: liked=true を投稿する
+    const { status, body, fixture } = await callPost(
+      { articleId: 'hello-world', liked: true },
+      { postExists: true },
+    )
+    // Then: 投稿された articleId で記事を確かめ、レート制限を通って 200 で likeCount:6
+    assert.equal(status, 200)
+    assert.equal(body.likeCount, 6)
+    assert.deepEqual(fixture.postExistsArgs, [['hello-world']])
+    assert.equal(fixture.rateLimitArgs.endpoint, 'likes')
+  })
 })
 
 describe('api/likes/route.tsx GET（Issue #351: 記事 ID の検査といいね数の取得）', () => {
@@ -422,6 +491,8 @@ describe('api/likes/route.tsx GET（Issue #351: 記事 ID の検査といいね�
       createdIssue: { number: 999 },
       throwError: false,
       calls: [],
+      postExists: true,
+      postExistsArgs: [],
       ...fixture,
     }
     const request = {
@@ -647,5 +718,52 @@ describe('api/likes/route.tsx GET（Issue #351: 記事 ID の検査といいね�
     assert.equal(status, 500)
     assert.equal(body.error, 'いいね数の取得に失敗しました')
     assert.equal(argsOf(fixture, 'issues.create').length, 1)
+  })
+
+  it('記事の無い articleId なら 404 と { error } を返し、octokit を呼ばない（Issue を作らない）（Issue #614）', async () => {
+    // Given: 形式に合う articleId だが記事が無い。一覧にも Search API にも Issue が無い
+    //        （記事の確認が無ければ、Issue を作る状態）
+    // When: GET を呼ぶ
+    const { status, body, fixture } = await callGet('?articleId=no-such-post', {
+      postExists: false,
+    })
+    // Then: 404 で { error } だけを返し、GitHub へは 1 度も問い合わせない
+    assert.equal(status, 404)
+    assert.deepEqual(Object.keys(body), ['error'])
+    assert.equal(typeof body.error, 'string')
+    assert.notEqual(body.error, '')
+    assert.deepEqual(fixture.calls, [])
+    assert.deepEqual(fixture.postExistsArgs, [['no-such-post']])
+  })
+
+  it('形式に合わない articleId は、記事の有無を調べる前に 400 で拒否する（Issue #614）', async () => {
+    // Given: articleId が形式に合わず、記事も無い
+    // When: GET を呼ぶ
+    const { status, body, fixture } = await callGet('?articleId=a%20b', {
+      postExists: false,
+    })
+    // Then: 404 ではなく形式違いの 400。記事の有無は調べず、GitHub へも触れない
+    assert.equal(status, 400)
+    assert.equal(body.error, FORMAT_ERROR)
+    assert.deepEqual(fixture.postExistsArgs, [])
+    assert.deepEqual(fixture.calls, [])
+  })
+
+  it('記事のある articleId は、記事を確かめたうえで今どおり Issue の数を 200 で返す（Issue #614）', async () => {
+    // Given: 記事があり、一覧に対象記事の Issue がある
+    const issues = [{ title: TARGET_TITLE, number: 3, body: '5' }]
+    // When: いいね数を取得する
+    const { status, body, fixture } = await callGet(ARTICLE_QUERY, {
+      issues,
+      postExists: true,
+    })
+    // Then: query の articleId で記事を確かめ、200 で Issue の値を返す
+    assert.equal(status, 200)
+    assert.deepEqual(body, {
+      articleId: 'hello-world',
+      likeCount: 5,
+      issueNumber: 3,
+    })
+    assert.deepEqual(fixture.postExistsArgs, [['hello-world']])
   })
 })
