@@ -70,7 +70,10 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
 
       {/* Chart */}
       <div className="relative flex justify-center">
+        {/* グラフは図として1つにまとめ、見出しと同じ名前を読み上げる */}
         <svg
+          role="img"
+          aria-label={title}
           width={WIDTH}
           height={HEIGHT}
           className="overflow-visible text-main-black dark:text-night-white"
