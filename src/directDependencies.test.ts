@@ -4,12 +4,14 @@
 // どちらも別のパッケージの依存として入っているだけだと、@react-three/* や @tsparticles/* を
 // 上げたときに版が知らないうちに変わり、dependabot も見張らない。three は本番のゲーム画面が
 // 実行時に読むので devDependencies ではなく dependencies に置く。版は lockfile に入っている
-// 今の版（three 0.187.0、@tsparticles/engine 3.5.0）から動かさない。
+// 今の版（three 0.188.0、@tsparticles/engine 3.5.0）から動かさない。
+//
+// three は Issue #621 で 0.187.0 から 0.188.0 に上げた。型の @types/three も同じ版に上げるので、
+// 片方だけ上がって three と型の版がずれないように、@types/three の版もここで見る。
 //
 // undici も直接 import しているが、Issue #502 で扱うのでここでは見ない。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
-// 実装前は dependencies に無いので RED、実装後に GREEN。
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -21,6 +23,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 const THREE = 'three'
 const ENGINE = '@tsparticles/engine'
+const THREE_TYPES = '@types/three'
 
 interface LockPackage {
   version?: string
@@ -59,13 +62,22 @@ const loadLockPackage = (key: string): LockPackage => {
   return entry
 }
 
-test(`package.json: dependencies.${THREE} が ^0.187.0`, () => {
+test(`package.json: dependencies.${THREE} が ^0.188.0`, () => {
   // Given
   const { dependencies } = loadPackageJson()
   // When
   const range = dependencies[THREE]
   // Then
-  assert.equal(range, '^0.187.0')
+  assert.equal(range, '^0.188.0')
+})
+
+test(`package.json: devDependencies["${THREE_TYPES}"] が ^0.188.0`, () => {
+  // Given
+  const { devDependencies } = loadPackageJson()
+  // When
+  const range = devDependencies[THREE_TYPES]
+  // Then
+  assert.equal(range, '^0.188.0')
 })
 
 test(`package.json: dependencies["${ENGINE}"] が ^3.5.0`, () => {
@@ -85,13 +97,13 @@ test(`package.json: ${THREE} と ${ENGINE} を devDependencies に書かない`,
   assert.equal(devDependencies[ENGINE], undefined)
 })
 
-test(`package-lock.json: root の dependencies.${THREE} が ^0.187.0`, () => {
+test(`package-lock.json: root の dependencies.${THREE} が ^0.188.0`, () => {
   // Given
   const root = loadLockPackage('')
   // When
   const range = root.dependencies?.[THREE]
   // Then
-  assert.equal(range, '^0.187.0')
+  assert.equal(range, '^0.188.0')
 })
 
 test(`package-lock.json: root の dependencies["${ENGINE}"] が ^3.5.0`, () => {
@@ -103,11 +115,18 @@ test(`package-lock.json: root の dependencies["${ENGINE}"] が ^3.5.0`, () => {
   assert.equal(range, '^3.5.0')
 })
 
-test(`package-lock.json: node_modules/${THREE} は 0.187.0 のまま`, () => {
+test(`package-lock.json: node_modules/${THREE} は 0.188.0`, () => {
   // Given
   const entry = loadLockPackage(`node_modules/${THREE}`)
   // When/Then
-  assert.equal(entry.version, '0.187.0')
+  assert.equal(entry.version, '0.188.0')
+})
+
+test(`package-lock.json: node_modules/${THREE_TYPES} は 0.188.0`, () => {
+  // Given
+  const entry = loadLockPackage(`node_modules/${THREE_TYPES}`)
+  // When/Then
+  assert.equal(entry.version, '0.188.0')
 })
 
 test(`package-lock.json: node_modules/${THREE} に peer が付かない`, () => {
