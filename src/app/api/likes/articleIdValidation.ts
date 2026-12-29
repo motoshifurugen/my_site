@@ -5,8 +5,8 @@
 
 export const MAX_ARTICLE_ID_LENGTH = 100
 
-// Issue #390: getLikeCountsForSlugs は Issue を per_page: 100 で 1 回しか読まないので、
-// これより多い ID を受けても数えきれない。
+// Issue #390 で決めた /api/likes/bulk の ID 数の上限。当時 getLikeCountsForSlugs は Issue を
+// 1 ページ（per_page: 100）しか読まなかった。Issue #632 で全ページを読むようにしたが、上限は変えていない。
 export const MAX_ARTICLE_IDS = 100
 
 const MISSING_ARTICLE_ID_ERROR = '記事IDが必要です'
