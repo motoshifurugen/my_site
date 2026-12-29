@@ -5,7 +5,10 @@
 // 本テストは新規ルート GET /api/likes/bulk?articleIds=slug1,slug2,... の契約を固定する:
 //   - レスポンスは { likes: { [slug]: number } } エンベロープ
 //   - 要求された slug のみを含み、存在しない slug は 0
-//   - GitHub への問い合わせ（listForRepo）は要求件数に依らず 1 回（サーバ側 N+1 を作らない）
+//   - GitHub への問い合わせ（listForRepo）は要求件数に依らない（サーバ側 N+1 を作らない）。
+//     open な blog-likes Issue が 100 件未満なら 1 回
+//   - Issue #632: Issue が 100 件以上なら page を進めて全ページを数え、
+//     返った件数が 100 未満のページで止める
 //   - 読み取り専用（一覧表示で Issue を量産しない＝ issues.create を呼ばない）
 //   - articleIds 未指定 → 400 / GitHub 例外 → 500
 //   - Issue #390: 形式に合わない ID と 101 件以上 → 400（listForRepo を呼ばない）
@@ -48,16 +51,26 @@ const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 
 // @octokit/rest のモック。listForRepo / create の呼び出し回数をグローバル fixture へ記録する。
 // fixture を差し替えることで issues データと例外を制御する。
+// listForRepo は GitHub API と同じく page（既定 1）と per_page（既定 30）で fixture の
+// issues を切り出し、最後のページより後ろは空配列を返す。
+// page を進めない実装はモックが同じページを返し続けて終わらなくなるので、
+// 呼び出しが LIST_FOR_REPO_CALL_LIMIT 回を超えたら例外にしてテストを止める。
 const OCTOKIT_MOCK_CODE = `
+const LIST_FOR_REPO_CALL_LIMIT = 10
 export class Octokit {
   constructor() {
     const fx = () => globalThis.__LIKES_BULK_FIXTURE__
     this.issues = {
-      listForRepo: async () => {
+      listForRepo: async (params = {}) => {
         const f = fx()
         f.listForRepoCalls = (f.listForRepoCalls || 0) + 1
         if (f.throwError) throw new Error('github boom')
-        return { data: f.issues }
+        if (f.listForRepoCalls > LIST_FOR_REPO_CALL_LIMIT) {
+          throw new Error('listForRepo called too many times')
+        }
+        const page = params.page ?? 1
+        const perPage = params.per_page ?? 30
+        return { data: f.issues.slice((page - 1) * perPage, page * perPage) }
       },
       create: async () => {
         const f = fx()
@@ -342,6 +355,51 @@ describe('api/likes/bulk/route.tsx GET（Issue #166: バルク取得契約）', 
     const { body, fixture } = await callGet('', { issues: issuesFixture })
     assert.deepEqual(body, { error: '記事IDが必要です' })
     assert.equal(fixture.listForRepoCalls, 0)
+  })
+
+  // Issue #632: blog-likes の Issue が 100 件を超えたとき、2 ページ目以降も数える。
+  // body を i + 1 にして、Issue が無い場合の 0 と区別できるようにする。
+  const likeIssues = (count) =>
+    Array.from({ length: count }, (_, i) => ({
+      title: `likes-post-${i}`,
+      body: String(i + 1),
+    }))
+
+  it('Issue が 150 件あれば 2 ページ目の Issue のいいね数も返す', async () => {
+    // Given: blog-likes の Issue が 150 件（post-120 と post-149 は 2 ページ目、post-0 は 1 ページ目）
+    // When: 1 ページ目と 2 ページ目の slug を一緒に要求する
+    // Then: どのページの Issue も body の数を返す
+    const { status, body } = await callGet(
+      '?articleIds=post-0,post-120,post-149',
+      { issues: likeIssues(150) },
+    )
+    assert.equal(status, 200)
+    assert.deepEqual(body.likes, {
+      'post-0': 1,
+      'post-120': 121,
+      'post-149': 150,
+    })
+  })
+
+  it('Issue が 150 件なら listForRepo を 2 回呼ぶ', async () => {
+    // Given: blog-likes の Issue が 150 件（1 ページ目 100 件、2 ページ目 50 件）
+    // When: GET を呼ぶ
+    // Then: 2 ページ目が 100 件未満なので、listForRepo は 2 回で止まる
+    const { fixture } = await callGet('?articleIds=post-120', {
+      issues: likeIssues(150),
+    })
+    assert.equal(fixture.listForRepoCalls, 2)
+  })
+
+  it('Issue がちょうど 100 件なら空の 2 ページ目で止まり、3 回目を呼ばない', async () => {
+    // Given: blog-likes の Issue がちょうど 100 件（2 ページ目は空）
+    // When: 1 ページ目の最後の slug を要求する
+    // Then: listForRepo は 2 回で止まり、空のページの後も 1 ページ目の数を返す
+    const { body, fixture } = await callGet('?articleIds=post-99', {
+      issues: likeIssues(100),
+    })
+    assert.equal(fixture.listForRepoCalls, 2)
+    assert.equal(body.likes['post-99'], 100)
   })
 
   it('GitHub 取得で例外が起きたら 500 を返す', async () => {

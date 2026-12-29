@@ -1,7 +1,7 @@
 // app/api/likes/bulk/route.ts
 // 記事一覧のいいね数をまとめて返すバルク取得エンドポイント（Issue #166）。
 // GET /api/likes/bulk?articleIds=slug1,slug2,... → { likes: { [slug]: number } }
-// 読み取り専用。listForRepo を 1 回だけ呼び、サーバ側 N+1 を作らない。
+// 読み取り専用。slug ごとに GitHub へ問い合わせず、サーバ側 N+1 を作らない。
 import { NextRequest, NextResponse } from 'next/server'
 import { parseArticleIds } from '../articleIdValidation'
 import { getLikeCountsForSlugs } from '../githubLikes'

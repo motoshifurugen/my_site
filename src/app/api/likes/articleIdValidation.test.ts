@@ -119,7 +119,7 @@ for (const [label, rawArticleId] of [
 }
 
 // Issue #390: /api/likes/bulk の articleIds（カンマ区切り）を検査する parseArticleIds の契約。
-// getLikeCountsForSlugs は per_page: 100 で 1 ページしか読まないので、101 件以上は拒否する。
+// 101 件以上は拒否する（上限 MAX_ARTICLE_IDS は Issue #632 で全ページを読むようにした後も変えていない）。
 
 const TOO_MANY_ERROR = '記事IDが多すぎます'
 
