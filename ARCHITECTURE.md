@@ -496,7 +496,7 @@ Both `/api/tanka-likes` endpoints return `{ tweetId, likeCount, isLiked }`. They
 
 **Endpoint**: `GET /api/og-fetch?url={url}`
 
-Returns the Open Graph data of `url`. Gets 400 with `{ error }` when `url` is missing or cannot be parsed, is not `http`/`https`, has a hostname that does not resolve, or resolves to a private address (`src/app/api/utils/validatePublicUrl.ts`). Gets 500 when fetching the page fails or takes longer than 5 seconds, the page answers with a non-2xx status, its content type is not `text/html`, or its HTML is larger than 1 MB. The page is read without an HTML parser dependency: only the `meta`, `link`, and `title` elements in `<head>` are used (`src/app/api/og-fetch/extractOpenGraph.ts`).
+Returns the Open Graph data of `url`. Gets 400 with `{ error }` when `url` is missing or cannot be parsed, is not `http`/`https`, has a hostname that does not resolve, or resolves to a private address (`src/app/api/utils/validatePublicUrl.ts`). Gets 429 with `{ error }` when the client IP exceeds the rate limit (`ogFetch` in `src/app/api/utils/rateLimit.ts`); the page is not fetched, and a `url` that gets 400 is rejected before the rate limit is checked. Gets 500 when fetching the page fails or takes longer than 5 seconds, the page answers with a non-2xx status, its content type is not `text/html`, or its HTML is larger than 1 MB. The page is read without an HTML parser dependency: only the `meta`, `link`, and `title` elements in `<head>` are used (`src/app/api/og-fetch/extractOpenGraph.ts`).
 
 ### Tags API
 
