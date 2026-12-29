@@ -31,7 +31,7 @@ Supabaseの SQL Editor で、`scripts/migrations/` のSQLを番号順に実行�
 | `004_add_new_tags.sql`    | テーマタグ（発言、学校、夜、日常、死、色、酒）とそのキーワードを足す。「恋」タグにもキーワードを足す                                               |
 | `005_adjust_tags.sql`     | 「死」タグを消し、「自然」タグのキーワードを足して優先度を上げる                                                                                   |
 | `006_tanka_likes.sql`     | `tanka_likes`、いいね数のビュー `tanka_like_counts`、いいねの状態確認・追加・削除の関数を作る                                                      |
-| `007_api_rate_limits.sql` | likes/highscore API のレート制限用に `api_rate_limits` と判定関数 `check_api_rate_limit` を作る                                                    |
+| `007_api_rate_limits.sql` | likes・highscore・tanka-likes・og-fetch の4つの API のレート制限用に `api_rate_limits` と判定関数 `check_api_rate_limit` を作る                    |
 | `008_enable_rls.sql`      | 全テーブルで Row Level Security を有効にし、anon と authenticated の読み取りを `tanka`、`tags` と、いいね数のビュー `tanka_like_counts` だけに絞る |
 
 `008_enable_rls.sql` を本番に流すには CEO の承認が要ります。適用と戻し方の手順は [ARCHITECTURE.md の「Applying 008_enable_rls.sql and rolling it back」](../ARCHITECTURE.md#applying-008_enable_rlssql-and-rolling-it-back)にあります。
