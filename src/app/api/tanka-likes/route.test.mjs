@@ -13,6 +13,10 @@
 // 拒否されたら 429 を返して tanka_likes へ書き込まない。likes/route.test.mjs と同じく
 // ../utils/rateLimit をモックへ張り替え、呼び出しを fixture.rateLimitCalls に記録する。
 //
+// Issue #630: 不正な入力はサーバー設定に関係なくクライアントの誤りなので、SUPABASE_URL /
+// SUPABASE_SERVICE_ROLE_KEY のどちらかが無くても、GET・POST とも 500 ではなく 400 を返し、
+// Supabase も checkRateLimit も呼ばない。POST の env チェックは checkRateLimit より前に効く。
+//
 // 実行: `node --import tsx --test src/app/api/tanka-likes/route.test.mjs`
 
 import assert from 'node:assert/strict'
@@ -177,6 +181,16 @@ const INVALID_TWEET_IDS = [
   },
 ]
 
+// request.json() が失敗する本文。
+const INVALID_JSON_BODIES = [
+  { label: '空', rawBody: '' },
+  { label: 'JSON でない文字列', rawBody: 'not json' },
+  {
+    label: '途中で切れた JSON',
+    rawBody: '{"tweetId":"123","liked":true',
+  },
+]
+
 const ENV_KEYS = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
 
 const withoutEnv = async (key, fn) => {
@@ -266,6 +280,31 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
           assert.equal(fixture.calls.length, 0)
         })
       })
+    }
+
+    const INVALID_TWEET_ID_QUERIES = [
+      { label: '欠落', query: '' },
+      ...INVALID_TWEET_IDS.map(({ label, value }) => ({
+        label,
+        query: `?tweetId=${encodeURIComponent(value)}`,
+      })),
+    ]
+
+    for (const key of ENV_KEYS) {
+      for (const { label, query } of INVALID_TWEET_ID_QUERIES) {
+        it(`${key} が無くても tweetId が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない（Issue #630）`, async () => {
+          // Given: 環境変数の片方だけが欠けていて、tweetId も不正
+          // When: GET を呼ぶ
+          // Then: 500 ではなく status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
+          await withoutEnv(key, async () => {
+            const { status, body, fixture } = await callGet(query)
+            assert.equal(status, 400)
+            assert.equal(body.error, 'tweetIdが必要です')
+            assert.deepEqual(fixture.calls, [])
+            assert.deepEqual(fixture.rateLimitCalls, [])
+          })
+        })
+      }
     }
 
     it('tweetId が BIGINT の上限ちょうどのときは 200 を返す', async () => {
@@ -412,14 +451,7 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
       })
     }
 
-    for (const { label, rawBody } of [
-      { label: '空', rawBody: '' },
-      { label: 'JSON でない文字列', rawBody: 'not json' },
-      {
-        label: '途中で切れた JSON',
-        rawBody: '{"tweetId":"123","liked":true',
-      },
-    ]) {
+    for (const { label, rawBody } of INVALID_JSON_BODIES) {
       it(`本文が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない`, async () => {
         // Given: request.json() が失敗する本文
         // When: POST を呼ぶ
@@ -511,6 +543,76 @@ describe('api/tanka-likes/route.tsx（Issue #332: 入力検査と応答の固定
           assert.equal(status, 500)
           assert.equal(body.error, 'Supabase configuration is missing')
           assert.equal(fixture.calls.length, 0)
+        })
+      })
+    }
+
+    const INVALID_TWEET_ID_BODIES = [
+      { label: '欠落', body: { liked: true } },
+      ...INVALID_TWEET_IDS.map(({ label, value }) => ({
+        label,
+        body: { tweetId: value, liked: true },
+      })),
+    ]
+
+    for (const key of ENV_KEYS) {
+      for (const { label, rawBody } of INVALID_JSON_BODIES) {
+        it(`${key} が無くても本文が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない（Issue #630）`, async () => {
+          // Given: 環境変数の片方だけが欠けていて、request.json() が失敗する本文
+          // When: POST を呼ぶ
+          // Then: 500 ではなく status 400・error='リクエストボディが不正です'・from() も checkRateLimit も呼ばれない
+          await withoutEnv(key, async () => {
+            const { status, body, fixture } = await callPostRaw(rawBody)
+            assert.equal(status, 400)
+            assert.equal(body.error, 'リクエストボディが不正です')
+            assert.deepEqual(fixture.calls, [])
+            assert.deepEqual(fixture.rateLimitCalls, [])
+          })
+        })
+      }
+
+      for (const { label, body: requestBody } of INVALID_TWEET_ID_BODIES) {
+        it(`${key} が無くても tweetId が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない（Issue #630）`, async () => {
+          // Given: 環境変数の片方だけが欠けていて、tweetId が不正（liked は正しい）
+          // When: POST を呼ぶ
+          // Then: 500 ではなく status 400・error='tweetIdが必要です'・from() も checkRateLimit も呼ばれない
+          await withoutEnv(key, async () => {
+            const { status, body, fixture } = await callPost(requestBody)
+            assert.equal(status, 400)
+            assert.equal(body.error, 'tweetIdが必要です')
+            assert.deepEqual(fixture.calls, [])
+            assert.deepEqual(fixture.rateLimitCalls, [])
+          })
+        })
+      }
+
+      for (const { label, body: requestBody } of INVALID_LIKED) {
+        it(`${key} が無くても liked が${label}のときは 400 を返し、Supabase も checkRateLimit も呼ばない（Issue #630）`, async () => {
+          // Given: 環境変数の片方だけが欠けていて、tweetId は正しく liked が boolean でない
+          // When: POST を呼ぶ
+          // Then: 500 ではなく status 400・error='likedパラメータが必要です'・from() も checkRateLimit も呼ばれない
+          await withoutEnv(key, async () => {
+            const { status, body, fixture } = await callPost(requestBody)
+            assert.equal(status, 400)
+            assert.equal(body.error, 'likedパラメータが必要です')
+            assert.deepEqual(fixture.calls, [])
+            assert.deepEqual(fixture.rateLimitCalls, [])
+          })
+        })
+      }
+
+      it(`${key} が無いときは正しい body でも checkRateLimit より前に 500 を返す（Issue #630）`, async () => {
+        // Given: 環境変数の片方だけが欠けていて、body は正しい
+        // When: POST を呼ぶ
+        // Then: status 500・error='Supabase configuration is missing'・checkRateLimit は呼ばれない
+        await withoutEnv(key, async () => {
+          const { status, body, fixture } = await callPost({
+            tweetId: '123',
+            liked: true,
+          })
+          assert.equal(status, 500)
+          assert.equal(body.error, 'Supabase configuration is missing')
+          assert.deepEqual(fixture.rateLimitCalls, [])
         })
       })
     }
