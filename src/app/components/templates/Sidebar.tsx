@@ -1,11 +1,11 @@
 import React from 'react'
 import ProfileCard from '../molecules/ProfileCard'
 
-export interface SidebarTypes {
+export interface SidebarProps {
   SidebarComponents: React.ReactNode[]
 }
 
-const Sidebar: React.FC<SidebarTypes> = ({ SidebarComponents }) => {
+const Sidebar: React.FC<SidebarProps> = ({ SidebarComponents }) => {
   return (
     <aside className="hidden lg:block">
       <ProfileCard />
