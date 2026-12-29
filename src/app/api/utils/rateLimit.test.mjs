@@ -113,10 +113,10 @@ describe('api/utils/rateLimit.ts checkRateLimit（Issue #158: レート制限契
     assert.equal(typeof RATE_LIMITS, 'object')
   })
 
-  it('RATE_LIMITS に likes / highscore / tankaLikes の { max, windowSeconds } が定義されている', () => {
+  it('RATE_LIMITS に likes / highscore / tankaLikes / ogFetch の { max, windowSeconds } が定義されている', () => {
     // Given: endpoint ごとの方針を 1 箇所に集約する設計
-    // Then: likes / highscore / tankaLikes の閾値が正の整数で存在する
-    for (const key of ['likes', 'highscore', 'tankaLikes']) {
+    // Then: likes / highscore / tankaLikes / ogFetch の閾値が正の整数で存在する
+    for (const key of ['likes', 'highscore', 'tankaLikes', 'ogFetch']) {
       assert.ok(RATE_LIMITS[key], `${key} が定義されているべき`)
       assert.equal(Number.isInteger(RATE_LIMITS[key].max), true)
       assert.ok(RATE_LIMITS[key].max > 0)
@@ -164,6 +164,18 @@ describe('api/utils/rateLimit.ts checkRateLimit（Issue #158: レート制限契
     const { params } = globalThis.__RATE_LIMIT_FIXTURE__.rpcArgs
     assert.equal(params.endpoint_param, 'tankaLikes')
     assert.equal(params.max_requests, 30)
+    assert.equal(params.window_seconds, 60)
+  })
+
+  it('ogFetch は 60 秒に 60 回の閾値で RPC に渡される（Issue #623）', async () => {
+    // Given: GET /api/og-fetch が使う endpoint ogFetch の呼び出し
+    // When: checkRateLimit を呼ぶ
+    // Then: endpoint_param は ogFetch、閾値は max 60・window 60 秒
+    setFixture({ rpcData: true })
+    await checkRateLimit('198.51.100.9', 'ogFetch')
+    const { params } = globalThis.__RATE_LIMIT_FIXTURE__.rpcArgs
+    assert.equal(params.endpoint_param, 'ogFetch')
+    assert.equal(params.max_requests, 60)
     assert.equal(params.window_seconds, 60)
   })
 

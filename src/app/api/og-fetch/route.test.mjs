@@ -1,4 +1,4 @@
-// Issue #336 / #603: api/og-fetch/route.tsx の入力検査・取得・応答を固定する単体テスト。
+// Issue #336 / #603 / #623: api/og-fetch/route.tsx の入力検査・レート制限・取得・応答を固定する単体テスト。
 //
 // route は url クエリで受けた外部 URL を assertPublicUrl で検査し、undici の fetch に
 // createSafeDispatcher() と 5 秒のタイムアウトを渡して HTML を取り、extractOpenGraph で
@@ -10,6 +10,8 @@
 // extractOpenGraph は外部に依存しないので、本物を JS へ変換して通す
 // （node:test + typescript のみ。新しいパッケージ無し、外部へつながない）。
 // 応答は Node 組み込みの Response と ReadableStream で作る。
+// Issue #623: 検査を通ったあと fetch の前に IP ごとのレート制限をかけるので、
+// ../utils/rateLimit と ../utils/clientIp もモックへ張り替え、許可・拒否の分岐を固定する。
 //
 // 実行: `node --import tsx --test src/app/api/og-fetch/route.test.mjs`
 
@@ -28,6 +30,11 @@ const EXTRACT_BUILD = path.join(__dirname, '.extractOpenGraph.test-build.mjs')
 const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 const UNDICI_MOCK = path.join(__dirname, '.undici.test-mock.mjs')
 const VALIDATE_MOCK = path.join(__dirname, '.validatePublicUrl.test-mock.mjs')
+const CLIENTIP_MOCK = path.join(__dirname, '.clientIp.test-mock.mjs')
+const RATELIMIT_MOCK = path.join(__dirname, '.rateLimit.test-mock.mjs')
+
+// リクエストの x-forwarded-for に入れるクライアント IP
+const CLIENT_IP = '203.0.113.7'
 
 const FAILED_BODY = { error: 'Failed to fetch Open Graph data' }
 
@@ -69,6 +76,26 @@ export async function fetch(url, options) {
 }
 `
 
+// 本物の getClientIP と同じく、受けたリクエストのヘッダーから IP を決める
+// （route が GET に渡されたリクエストから IP を取ることを、checkRateLimit の引数で確かめる）。
+const CLIENTIP_MOCK_CODE = `
+export function getClientIP(request) {
+  const fx = globalThis.__OG_FETCH_TEST_FIXTURE__
+  fx.calls.push({ fn: 'getClientIP', args: [] })
+  return request.headers.get('x-forwarded-for')
+}
+`
+
+// 本物の checkRateLimit と同じく (ip, endpoint) を受け、許可なら true・拒否なら false を返す。
+// 呼び出しの順を見るため、ほかのモックと同じ calls に積む。
+const RATELIMIT_MOCK_CODE = `
+export async function checkRateLimit(ip, endpoint) {
+  const fx = globalThis.__OG_FETCH_TEST_FIXTURE__
+  fx.calls.push({ fn: 'checkRateLimit', args: [ip, endpoint] })
+  return fx.allow
+}
+`
+
 // route は NextResponse.json(body, init) だけを実行時に使う（NextRequest は型注釈のみ）。
 // 本物の NextResponse.json は body を JSON にするので、undefined の項目が消えるよう往復させる。
 const NEXT_MOCK_CODE = `
@@ -104,6 +131,8 @@ const loadModule = async () => {
   fs.writeFileSync(VALIDATE_MOCK, VALIDATE_MOCK_CODE)
   fs.writeFileSync(UNDICI_MOCK, UNDICI_MOCK_CODE)
   fs.writeFileSync(NEXT_MOCK, NEXT_MOCK_CODE)
+  fs.writeFileSync(CLIENTIP_MOCK, CLIENTIP_MOCK_CODE)
+  fs.writeFileSync(RATELIMIT_MOCK, RATELIMIT_MOCK_CODE)
   fs.writeFileSync(EXTRACT_BUILD, transpile(EXTRACT_SRC))
 
   let code = transpile(ROUTE_SRC)
@@ -114,6 +143,8 @@ const loadModule = async () => {
   )
   code = replaceSpecifier(code, 'next/server', NEXT_MOCK)
   code = replaceSpecifier(code, 'undici', UNDICI_MOCK)
+  code = replaceSpecifier(code, '../utils/clientIp', CLIENTIP_MOCK)
+  code = replaceSpecifier(code, '../utils/rateLimit', RATELIMIT_MOCK)
   code = replaceSpecifier(code, './extractOpenGraph', EXTRACT_BUILD)
   fs.writeFileSync(ROUTE_BUILD, code)
 
@@ -192,6 +223,8 @@ const setFixture = (overrides) => {
   const closeCalls = []
   globalThis.__OG_FETCH_TEST_FIXTURE__ = {
     assertError: undefined,
+    // checkRateLimit の戻り値。既定は許可で、拒否は各テストで上書きする。
+    allow: true,
     // createSafeDispatcher() の戻り値。fetch へ同じ参照が渡るかを確かめる。
     dispatcher: {
       name: 'safe-dispatcher',
@@ -214,7 +247,7 @@ const callsOf = (fixture, fn) => fixture.calls.filter((c) => c.fn === fn)
 const TARGET_URL = 'https://example.com/page?a=1&b=2'
 const URL_QUERY = `?url=${encodeURIComponent(TARGET_URL)}`
 
-describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・応答の固定）', () => {
+describe('api/og-fetch/route.tsx（Issue #336 / #603 / #623: 入力検査・レート制限・取得・応答の固定）', () => {
   let GET
 
   before(async () => {
@@ -230,6 +263,8 @@ describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・�
       NEXT_MOCK,
       UNDICI_MOCK,
       VALIDATE_MOCK,
+      CLIENTIP_MOCK,
+      RATELIMIT_MOCK,
     ]) {
       if (fs.existsSync(f)) fs.rmSync(f)
     }
@@ -238,7 +273,10 @@ describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・�
   // url は本来の位置（クエリパラメータ）から渡す。
   const callGet = async (query, overrides = {}) => {
     const fixture = setFixture(overrides)
-    const request = { url: `http://localhost/api/og-fetch${query}` }
+    const request = {
+      url: `http://localhost/api/og-fetch${query}`,
+      headers: new Headers({ 'x-forwarded-for': CLIENT_IP }),
+    }
     const response = await GET(request)
     return { status: response.status, body: await response.json(), fixture }
   }
@@ -248,39 +286,43 @@ describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・�
   })
 
   describe('宛先の検査', () => {
-    it('url が無いときは 400 を返し、検査も取得もしない', async () => {
+    it('url が無いときは 400 を返し、検査も取得もレート制限の判定もしない', async () => {
       // Given: クエリに url が無い
       // When: GET を呼ぶ
-      // Then: status 400・{ error: 'Invalid URL' }・assertPublicUrl と fetch は呼ばれない
+      // Then: status 400・{ error: 'Invalid URL' }・assertPublicUrl・checkRateLimit・fetch は呼ばれない
       const { status, body, fixture } = await callGet('')
       assert.equal(status, 400)
       assert.deepEqual(body, { error: 'Invalid URL' })
       assert.equal(callsOf(fixture, 'assertPublicUrl').length, 0)
+      assert.equal(callsOf(fixture, 'checkRateLimit').length, 0)
       assert.equal(callsOf(fixture, 'fetch').length, 0)
     })
 
-    it('assertPublicUrl が UnsafeUrlError を投げたら 400 とそのメッセージを返し、fetch を呼ばない', async () => {
+    it('assertPublicUrl が UnsafeUrlError を投げたら 400 とそのメッセージを返し、レート制限の判定も fetch もしない', async () => {
       // Given: assertPublicUrl が UnsafeUrlError('URL resolves to a private address') を投げる
       // When: url 付きで GET を呼ぶ
-      // Then: status 400・{ error: そのメッセージ }・fetch は呼ばれない
+      // Then: status 400・{ error: そのメッセージ }・checkRateLimit と fetch は呼ばれない
       const message = 'URL resolves to a private address'
       const { status, body, fixture } = await callGet(URL_QUERY, {
         assertError: { unsafe: message },
       })
       assert.equal(status, 400)
       assert.deepEqual(body, { error: message })
+      assert.equal(callsOf(fixture, 'checkRateLimit').length, 0)
       assert.equal(callsOf(fixture, 'fetch').length, 0)
     })
 
-    it('assertPublicUrl がほかの例外を投げたら 500 を返し、fetch を呼ばない', async () => {
+    it('assertPublicUrl がほかの例外を投げたら 500 を返し、レート制限の判定も fetch もしない', async () => {
       // Given: assertPublicUrl が UnsafeUrlError 以外の Error を投げる
       // When: url 付きで GET を呼ぶ
-      // Then: status 500・{ error: 'Failed to fetch Open Graph data' }・検査を飛ばして fetch へ進まない
+      // Then: status 500・{ error: 'Failed to fetch Open Graph data' }・検査を飛ばして
+      //       checkRateLimit や fetch へ進まない
       const { status, body, fixture } = await callGet(URL_QUERY, {
         assertError: new Error('boom'),
       })
       assert.equal(status, 500)
       assert.deepEqual(body, FAILED_BODY)
+      assert.equal(callsOf(fixture, 'checkRateLimit').length, 0)
       assert.equal(callsOf(fixture, 'fetch').length, 0)
     })
 
@@ -299,6 +341,68 @@ describe('api/og-fetch/route.tsx（Issue #336 / #603: 入力検査・取得・�
       assert.ok(
         assertIndex < fetchIndex,
         `assertPublicUrl が fetch より後に呼ばれた: ${order.join(' → ')}`,
+      )
+    })
+  })
+
+  describe('IP ごとのレート制限（Issue #623）', () => {
+    it('checkRateLimit が拒否したら 429 と { error } を返し、undici の fetch を呼ばない', async () => {
+      // Given: 検査は通るが、checkRateLimit が false（上限に達した）を返す
+      // When: url 付きで GET を呼ぶ
+      // Then: status 429・本文は error だけ（空でない文字列）・fetch は呼ばれない・
+      //       checkRateLimit はリクエストの IP と endpoint ogFetch で 1 回呼ばれる
+      const { status, body, fixture } = await callGet(URL_QUERY, {
+        allow: false,
+      })
+      assert.equal(status, 429)
+      assert.deepEqual(Object.keys(body), ['error'])
+      assert.equal(typeof body.error, 'string')
+      assert.ok(body.error.length > 0)
+      assert.equal(callsOf(fixture, 'fetch').length, 0)
+      assert.deepEqual(
+        callsOf(fixture, 'checkRateLimit').map((c) => c.args),
+        [[CLIENT_IP, 'ogFetch']],
+      )
+    })
+
+    it('checkRateLimit が許可したら、今までどおり 200 と OpenGraphData の6項目を返す', async () => {
+      // Given: 検査は通り、checkRateLimit が true を返す
+      // When: url 付きで GET を呼ぶ
+      // Then: status 200・6項目は許可前と同じ・checkRateLimit はリクエストの IP と
+      //       endpoint ogFetch で 1 回・fetch は 1 回
+      const { status, body, fixture } = await callGet(URL_QUERY, {
+        allow: true,
+      })
+      assert.equal(status, 200)
+      assert.deepStrictEqual(body, {
+        ogTitle: 'Example Title',
+        ogDescription: 'Example description',
+        ogImage: [{ url: 'https://example.com/og.png' }],
+        ogUrl: 'https://example.com/canonical',
+        requestUrl: TARGET_URL,
+        favicon: 'https://example.com/icon.png',
+      })
+      assert.deepEqual(
+        callsOf(fixture, 'checkRateLimit').map((c) => c.args),
+        [[CLIENT_IP, 'ogFetch']],
+      )
+      assert.equal(callsOf(fixture, 'fetch').length, 1)
+    })
+
+    it('レート制限の判定は assertPublicUrl のあと、fetch の前に行う', async () => {
+      // Given: 検査は通り、checkRateLimit は許可する
+      // When: url 付きで GET を呼ぶ
+      // Then: 呼び出しの順は assertPublicUrl → checkRateLimit → fetch
+      const { fixture } = await callGet(URL_QUERY)
+      const order = fixture.calls.map((c) => c.fn)
+      const assertIndex = order.indexOf('assertPublicUrl')
+      const limitIndex = order.indexOf('checkRateLimit')
+      const fetchIndex = order.indexOf('fetch')
+      assert.ok(limitIndex !== -1, 'checkRateLimit が呼ばれていない')
+      assert.ok(fetchIndex !== -1, 'fetch が呼ばれていない')
+      assert.ok(
+        assertIndex < limitIndex && limitIndex < fetchIndex,
+        `呼び出しの順が assertPublicUrl → checkRateLimit → fetch でない: ${order.join(' → ')}`,
       )
     })
   })
