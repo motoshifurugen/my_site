@@ -6,6 +6,14 @@ import { parseTweetId } from './tweetIdValidation'
 
 export async function GET(request: NextRequest) {
   try {
+    // 不正な入力はサーバー設定に関係なくクライアントの誤りなので、env チェックより先に返す
+    const url = new URL(request.url)
+    const rawTweetId = url.searchParams.get('tweetId')
+    const tweetIdStr = parseTweetId(rawTweetId)
+    if (!tweetIdStr) {
+      return NextResponse.json({ error: 'tweetIdが必要です' }, { status: 400 })
+    }
+
     // 環境変数チェック
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return NextResponse.json(
@@ -22,14 +30,7 @@ export async function GET(request: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY,
     )
 
-    const url = new URL(request.url)
-    const rawTweetId = url.searchParams.get('tweetId')
-    const tweetIdStr = parseTweetId(rawTweetId)
     const userIP = getClientIP(request)
-
-    if (!tweetIdStr) {
-      return NextResponse.json({ error: 'tweetIdが必要です' }, { status: 400 })
-    }
 
     // いいね数を取得
     const { count: likeCount, error: likeCountError } = await supabase
@@ -71,22 +72,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // 環境変数チェック
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      return NextResponse.json(
-        {
-          error: 'Supabase configuration is missing',
-        },
-        { status: 500 },
-      )
-    }
-
-    // Supabaseクライアント初期化
-    const supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-    )
-
+    // 不正な入力はサーバー設定に関係なくクライアントの誤りなので、env チェックより先に返す
     let body: unknown
     try {
       body = await request.json()
@@ -102,8 +88,6 @@ export async function POST(request: NextRequest) {
       liked?: unknown
     }
     const tweetIdStr = parseTweetId(rawTweetId)
-    const userIP = getClientIP(request)
-
     if (!tweetIdStr) {
       return NextResponse.json({ error: 'tweetIdが必要です' }, { status: 400 })
     }
@@ -114,6 +98,24 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       )
     }
+
+    // 環境変数チェック。checkRateLimit も同じ環境変数を読み、未設定だと許可してしまうので、その前で止める
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return NextResponse.json(
+        {
+          error: 'Supabase configuration is missing',
+        },
+        { status: 500 },
+      )
+    }
+
+    // Supabaseクライアント初期化
+    const supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
+    )
+
+    const userIP = getClientIP(request)
 
     // (IP, endpoint) 単位のレート制限。上限到達時は書込みせず 429 を返す
     const allowed = await checkRateLimit(userIP, 'tankaLikes')
