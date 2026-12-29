@@ -23,6 +23,10 @@ export default [
       'tsconfig.json',
       'src/env.d.ts',
       '**/*.cjs',
+      // テストが src の下に書き出す一時トランスパイル成果物。異常終了すると残ることがある（Issue #634）
+      '**/.*.test-build.mjs',
+      '**/.*.test-mock.mjs',
+      '**/.*.pageserver-build.mjs',
     ],
   },
   ...nextCoreWebVitals,

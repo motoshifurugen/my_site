@@ -13,12 +13,16 @@
 // src の下の .mjs を lint の対象に戻し、直下の設定ファイルだけを外していることも固定する
 // （Issue #562）。
 //
+// テストが src の下に書き出す一時 .mjs（.*.test-build.mjs、.*.test-mock.mjs、
+// .*.pageserver-build.mjs）を lint の対象から外していることも固定する（Issue #634）。
+// 途中で止まった実行のあとに残っても、lint とこのテストを落とさないようにするため。
+//
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 
 import { ESLint, type Linter } from 'eslint'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -264,12 +268,17 @@ test('eslint: #286 で直したファイルに 3 ルールの指摘が無い', a
   assert.deepEqual(reported, [])
 })
 
-// `find src -name '*.mjs'` と同じ一覧。.mjs が増えても自動で対象に入る。
+// テストが実行中に書き出し、after フックで消す一時 .mjs の名前。途中で止まった実行のあとに残る。
+const TEST_TEMP_MJS_NAME =
+  /^\..*\.(test-build|test-mock|pageserver-build)\.mjs$/
+
+// `find src -name '*.mjs'` から、テストの一時 .mjs を外した一覧。.mjs が増えても自動で対象に入る。
 const SRC_MJS_FILES = readdirSync(join(ROOT, 'src'), {
   recursive: true,
   encoding: 'utf8',
 })
   .filter((entry) => entry.endsWith('.mjs'))
+  .filter((entry) => !TEST_TEMP_MJS_NAME.test(basename(entry)))
   .map((entry) => join('src', entry))
   .sort()
 
@@ -283,6 +292,13 @@ const ROOT_CONFIG_FILES = [
 const NESTED_CONFIG_NAME_PROBES = ROOT_CONFIG_FILES.map((name) =>
   join('src', 'app', '__IgnoreProbe__', name),
 )
+
+// テストの一時 .mjs と同じ名前を src の下に置いた仮のパス。ファイルは作らない。
+const TEST_TEMP_MJS_PROBES = [
+  '.probe.test-build.mjs',
+  '.probe.test-mock.mjs',
+  '.getPostData.pageserver-build.mjs',
+].map((name) => join('src', 'app', '__IgnoreProbe__', name))
 
 const ignoredAmong = async (files: readonly string[]): Promise<string[]> => {
   const flags = await Promise.all(
@@ -325,6 +341,13 @@ test('eslint: 直下の設定ファイルと同じ名前でも src の下なら 
   const ignored = await ignoredAmong(NESTED_CONFIG_NAME_PROBES)
   // Then: 外すのは直下の設定ファイルだけ
   assert.deepEqual(ignored, [])
+})
+
+test('eslint: src の下に残ったテストの一時 .mjs は ignore される', async () => {
+  // Given/When
+  const ignored = await ignoredAmong(TEST_TEMP_MJS_PROBES)
+  // Then: 3 つの名前のどれも lint されない
+  assert.deepEqual(ignored, TEST_TEMP_MJS_PROBES)
 })
 
 test('eslint: src の下の .mjs に error も warning も無い', async () => {
