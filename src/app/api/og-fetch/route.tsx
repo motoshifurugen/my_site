@@ -8,6 +8,8 @@ import { NextRequest, NextResponse } from 'next/server'
 // 同じ undici の fetch を使う
 import { fetch, type Response } from 'undici'
 
+import { getClientIP } from '../utils/clientIp'
+import { checkRateLimit } from '../utils/rateLimit'
 import {
   charsetFromContentType,
   extractOpenGraph,
@@ -90,6 +92,15 @@ export const GET = async (req: NextRequest) => {
         return NextResponse.json({ error: e.message }, { status: 400 })
       }
       throw e
+    }
+
+    // (IP, endpoint) 単位のレート制限。上限到達時は外部へ取得に行かず 429 を返す
+    const allowed = await checkRateLimit(getClientIP(req), 'ogFetch')
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'リクエストが多すぎます。しばらくしてから再試行してください' },
+        { status: 429 },
+      )
     }
 
     // 接続層でも検証: リダイレクト先や DNS リバインディングによる
