@@ -6,7 +6,9 @@
 //
 // route は ./githubLikes 経由で octokit に依存する。既存 likes/bulk/route.test.mjs に倣い
 // transpile + import 張り替え方式（node:test + typescript のみ、新規パッケージ無し）を用い、
-// githubLikes・checkRateLimit・getClientIP・next/server を境界でモックする。
+// @octokit/rest・checkRateLimit・getClientIP・next/server を境界でモックする。
+// githubLikes は本物を JS へ変換して通す（Issue #638: 一覧のページ送りは githubLikes が持つので、
+// それを通らないと 2 ページ目以降を探すことを確かめられない）。
 //
 // 実行: `node --test src/app/api/likes/route.test.mjs`
 // 実装前は route が未配線のため RED、実装後に GREEN を期待する。
@@ -33,68 +35,76 @@ import ts from 'typescript'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROUTE_SRC = path.join(__dirname, 'route.tsx')
 const ARTICLE_ID_VALIDATION_SRC = path.join(__dirname, 'articleIdValidation.ts')
+const GITHUB_LIKES_SRC = path.join(__dirname, 'githubLikes.ts')
 
 const ROUTE_BUILD = path.join(__dirname, '.route.test-build.mjs')
 const ARTICLE_ID_VALIDATION_BUILD = path.join(
   __dirname,
   '.articleIdValidation.test-build.mjs',
 )
-const GITHUB_LIKES_MOCK = path.join(__dirname, '.githubLikes.test-mock.mjs')
+const GITHUB_LIKES_BUILD = path.join(__dirname, '.githubLikes.test-build.mjs')
+const OCTOKIT_MOCK = path.join(__dirname, '.octokit.test-mock.mjs')
 const NEXT_MOCK = path.join(__dirname, '.next-server.test-mock.mjs')
 const CLIENTIP_MOCK = path.join(__dirname, '.clientIp.test-mock.mjs')
 const RATELIMIT_MOCK = path.join(__dirname, '.rateLimit.test-mock.mjs')
 const GETPOSTDATA_MOCK = path.join(__dirname, '.getPostData.test-mock.mjs')
 
-// githubLikes をまるごとモックする。route が使う octokit / parseLikeCount /
-// likeIssueTitle / LIKES_ISSUE_LABEL を提供し、octokit の戻り値と失敗を fixture から切り替え、
+// @octokit/rest のモック。本物の githubLikes が作る Octokit の戻り値と失敗を fixture から切り替え、
 // 呼び出しを method と args の組で fixture.calls に記録する。
+// listForRepo は GitHub API と同じく page（既定 1）と per_page（既定 30）で fixture の
+// issues を切り出し、最後のページより後ろは空配列を返す。
+// page を進めない実装はモックが同じページを返し続けて終わらなくなるので、
+// 1 リクエストでの呼び出しが LIST_FOR_REPO_CALL_LIMIT 回を超えたら例外にしてテストを止める。
 // issuesAfterCreate は「作成に失敗している間に、別のリクエストが同じ Issue を作った」状況を表す。
 // updateError は「いいね数を Issue に書き込む段で GitHub が失敗した」状況を表す（Issue #356）。
-const GITHUB_LIKES_MOCK_CODE = `
-export const LIKES_ISSUE_LABEL = 'blog-likes'
-export const likeIssueTitle = (articleId) => 'likes-' + articleId
-export const parseLikeCount = (body) => {
-  const n = parseInt(String(body).trim(), 10)
-  return isNaN(n) ? 0 : n
-}
+const OCTOKIT_MOCK_CODE = `
+const LIST_FOR_REPO_CALL_LIMIT = 10
 const record = (method, args) => {
   const f = globalThis.__LIKES_FIXTURE__
   f.calls.push({ method, args })
   return f
 }
-export const octokit = {
-  issues: {
-    listForRepo: async (args) => {
-      const f = record('issues.listForRepo', args)
-      if (f.throwError) throw new Error('github boom')
-      return { data: f.issues }
-    },
-    create: async (args) => {
-      const f = record('issues.create', args)
-      if (f.createError) {
-        if (f.issuesAfterCreate) f.issues = f.issuesAfterCreate
-        throw f.createError
-      }
-      return { data: f.createdIssue }
-    },
-    get: async (args) => {
-      const f = record('issues.get', args)
-      if (f.getError) throw f.getError
-      return { data: f.getIssue }
-    },
-    update: async (args) => {
-      const f = record('issues.update', args)
-      if (f.updateError) throw f.updateError
-      return { data: {} }
-    },
-  },
-  search: {
-    issuesAndPullRequests: async (args) => {
-      const f = record('search.issuesAndPullRequests', args)
-      if (f.searchError) throw f.searchError
-      return { data: { items: f.searchItems } }
-    },
-  },
+export class Octokit {
+  constructor() {
+    this.issues = {
+      listForRepo: async (params = {}) => {
+        const f = record('issues.listForRepo', params)
+        if (f.throwError) throw new Error('github boom')
+        const calls = f.calls.filter((c) => c.method === 'issues.listForRepo')
+        if (calls.length > LIST_FOR_REPO_CALL_LIMIT) {
+          throw new Error('listForRepo called too many times')
+        }
+        const page = params.page ?? 1
+        const perPage = params.per_page ?? 30
+        return { data: f.issues.slice((page - 1) * perPage, page * perPage) }
+      },
+      create: async (args) => {
+        const f = record('issues.create', args)
+        if (f.createError) {
+          if (f.issuesAfterCreate) f.issues = f.issuesAfterCreate
+          throw f.createError
+        }
+        return { data: f.createdIssue }
+      },
+      get: async (args) => {
+        const f = record('issues.get', args)
+        if (f.getError) throw f.getError
+        return { data: f.getIssue }
+      },
+      update: async (args) => {
+        const f = record('issues.update', args)
+        if (f.updateError) throw f.updateError
+        return { data: {} }
+      },
+    }
+    this.search = {
+      issuesAndPullRequests: async (args) => {
+        const f = record('search.issuesAndPullRequests', args)
+        if (f.searchError) throw f.searchError
+        return { data: { items: f.searchItems } }
+      },
+    }
+  }
 }
 `
 
@@ -148,7 +158,7 @@ const toRel = (target) =>
   './' + path.relative(__dirname, target).split(path.sep).join('/')
 
 const loadModule = async () => {
-  fs.writeFileSync(GITHUB_LIKES_MOCK, GITHUB_LIKES_MOCK_CODE)
+  fs.writeFileSync(OCTOKIT_MOCK, OCTOKIT_MOCK_CODE)
   fs.writeFileSync(NEXT_MOCK, NEXT_MOCK_CODE)
   fs.writeFileSync(CLIENTIP_MOCK, CLIENTIP_MOCK_CODE)
   fs.writeFileSync(RATELIMIT_MOCK, RATELIMIT_MOCK_CODE)
@@ -157,10 +167,17 @@ const loadModule = async () => {
     ARTICLE_ID_VALIDATION_BUILD,
     transpile(ARTICLE_ID_VALIDATION_SRC),
   )
+  fs.writeFileSync(
+    GITHUB_LIKES_BUILD,
+    transpile(GITHUB_LIKES_SRC).replaceAll(
+      '@octokit/rest',
+      toRel(OCTOKIT_MOCK),
+    ),
+  )
 
   const routeCode = transpile(ROUTE_SRC)
     .replaceAll('next/server', toRel(NEXT_MOCK))
-    .replaceAll('./githubLikes', toRel(GITHUB_LIKES_MOCK))
+    .replaceAll('./githubLikes', toRel(GITHUB_LIKES_BUILD))
     .replaceAll('../utils/clientIp', toRel(CLIENTIP_MOCK))
     .replaceAll('../utils/rateLimit', toRel(RATELIMIT_MOCK))
     .replaceAll('../utils/getPostData', toRel(GETPOSTDATA_MOCK))
@@ -170,7 +187,8 @@ const loadModule = async () => {
   return import(`${ROUTE_BUILD}?t=${process.pid}`)
 }
 
-// route.tsx は GITHUB_OWNER / GITHUB_REPO をモジュール読み込み時に確定するため、env を先に設定する。
+// route.tsx と githubLikes.ts は GITHUB_OWNER / GITHUB_REPO をモジュール読み込み時に確定するため、
+// env を先に設定する。
 const setupRoute = async () => {
   process.env.GITHUB_TOKEN = 'test-token'
   process.env.GITHUB_OWNER = 'test-owner'
@@ -183,7 +201,8 @@ const cleanupBuildFiles = () => {
   for (const f of [
     ROUTE_BUILD,
     ARTICLE_ID_VALIDATION_BUILD,
-    GITHUB_LIKES_MOCK,
+    GITHUB_LIKES_BUILD,
+    OCTOKIT_MOCK,
     NEXT_MOCK,
     CLIENTIP_MOCK,
     RATELIMIT_MOCK,
@@ -585,10 +604,57 @@ describe('api/likes/route.tsx GET（Issue #351: 記事 ID の検査といいね�
         labels: 'blog-likes',
         state: 'open',
         per_page: 100,
+        page: 1,
       },
     ])
     assert.deepEqual(argsOf(fixture, 'issues.create'), [])
     assert.deepEqual(argsOf(fixture, 'search.issuesAndPullRequests'), [])
+  })
+
+  // Issue #638: blog-likes の open な Issue が 150 件あり、対象記事の Issue が
+  // 2 ページ目（index 120）にある一覧。ほかの Issue の番号と body は対象と重ならない値にする。
+  const issuesWithTargetOnSecondPage = () =>
+    Array.from({ length: 150 }, (_, i) =>
+      i === 120
+        ? { title: TARGET_TITLE, number: 121, body: '8' }
+        : { title: `likes-post-${i}`, number: i + 1, body: String(i + 1) },
+    )
+
+  it('対象の Issue が一覧の 2 ページ目にあれば、その数と番号を 200 で返し、Search API も作成も使わない（Issue #638）', async () => {
+    // Given: Issue が 150 件あり、対象記事の Issue は 2 ページ目にある。Search API は空
+    //        （1 ページ目しか見ないと、Search でも見つからず Issue を作ってしまう状態）
+    // When: 対象記事のいいね数を取得する
+    const { status, body, fixture } = await callGet(ARTICLE_QUERY, {
+      issues: issuesWithTargetOnSecondPage(),
+    })
+    // Then: 2 ページ目の Issue の値を返し、Search API も issues.create も呼ばない
+    assert.equal(status, 200)
+    assert.deepEqual(body, {
+      articleId: 'hello-world',
+      likeCount: 8,
+      issueNumber: 121,
+    })
+    assert.deepEqual(argsOf(fixture, 'search.issuesAndPullRequests'), [])
+    assert.deepEqual(argsOf(fixture, 'issues.create'), [])
+  })
+
+  it('対象の Issue が一覧の 2 ページ目にあれば、listForRepo を page 1 と page 2 の 2 回だけ呼ぶ（Issue #638）', async () => {
+    // Given: Issue が 150 件あり、対象記事の Issue は 2 ページ目にある
+    // When: 対象記事のいいね数を取得する
+    const { fixture } = await callGet(ARTICLE_QUERY, {
+      issues: issuesWithTargetOnSecondPage(),
+    })
+    // Then: 2 ページ目が 100 件未満なので、per_page 100 で page 1、page 2 と読んで止まる
+    assert.deepEqual(
+      argsOf(fixture, 'issues.listForRepo').map(({ page, per_page }) => ({
+        page,
+        per_page,
+      })),
+      [
+        { page: 1, per_page: 100 },
+        { page: 2, per_page: 100 },
+      ],
+    )
   })
 
   it('一覧の Issue の body が数でなければ likeCount は 0', async () => {
