@@ -1,8 +1,8 @@
 'use client'
 
-import { apiBaseUrl } from '@/config/basePath'
 import { Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { fetchArticleLikeCount, postArticleLike } from './articleLikeApi'
 import {
   ARTICLE_LIKES_STORAGE_KEY,
   isArticleLiked,
@@ -44,13 +44,10 @@ const LikeButton: React.FC<LikeButtonProps> = ({
         setIsLiked(hasLiked)
 
         // APIからいいね数を取得
-        const response = await fetch(
-          `${apiBaseUrl()}/likes?articleId=${articleId}`,
-        )
+        const count = await fetchArticleLikeCount(articleId)
 
-        if (response.ok) {
-          const data: { likeCount: number } = await response.json()
-          setLikeCount(data.likeCount)
+        if (count !== null) {
+          setLikeCount(count)
         }
       } catch (error) {
         console.error(error)
@@ -70,15 +67,10 @@ const LikeButton: React.FC<LikeButtonProps> = ({
       // ローカルストレージにいいね状態を保存
       saveArticleLiked(newLikedState)
 
-      const response = await fetch(`${apiBaseUrl()}/likes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ articleId, liked: newLikedState }),
-      })
+      const updatedLikeCount = await postArticleLike(articleId, newLikedState)
 
-      if (response.ok) {
-        const data: { likeCount: number } = await response.json()
-        setLikeCount(data.likeCount)
+      if (updatedLikeCount !== null) {
+        setLikeCount(updatedLikeCount)
         setIsLiked(newLikedState)
       } else {
         throw new Error('APIリクエストが失敗しました')
