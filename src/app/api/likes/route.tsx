@@ -7,6 +7,7 @@ import { parseArticleId } from './articleIdValidation'
 import {
   LIKES_ISSUE_LABEL,
   likeIssueTitle,
+  listOpenLikeIssues,
   octokit,
   parseLikeCount,
 } from './githubLikes'
@@ -178,19 +179,11 @@ async function getLikeCount(articleId: string) {
 async function findLikeIssue(articleId: string) {
   const targetTitle = likeIssueTitle(articleId)
 
-  // 方法1: ラベルで検索（open状態）
+  // 方法1: ラベルで検索（open状態、すべてのページ）
   try {
-    const openIssues = await octokit.issues.listForRepo({
-      owner: GITHUB_OWNER,
-      repo: GITHUB_REPO,
-      labels: LIKES_ISSUE_LABEL,
-      state: 'open',
-      per_page: 100, // より多くの結果を取得
-    })
+    const openIssues = await listOpenLikeIssues()
 
-    const foundIssue = openIssues.data.find(
-      (issue) => issue.title === targetTitle,
-    )
+    const foundIssue = openIssues.find((issue) => issue.title === targetTitle)
 
     if (foundIssue) {
       return foundIssue

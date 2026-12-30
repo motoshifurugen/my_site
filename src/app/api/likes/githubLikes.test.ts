@@ -1,8 +1,7 @@
 // Issue #418: githubLikes.ts の純粋関数 parseLikeCount と likeIssueTitle の挙動を固定する。
 //
-// route.test.mjs は githubLikes をモックに差し替えるので、本物の関数を通らない。
 // このテストは本物のモジュールを import して、Issue の body からいいね数への変換と、
-// slug から Issue タイトルへの変換を確かめる。
+// slug から Issue タイトルへの変換を、route を通さずに直接確かめる。
 // 負の数（'-3'）の扱いは Issue #418 では決めないので、ここでは確かめない。
 //
 // 実行: `npm test`（node --import tsx --test）。
