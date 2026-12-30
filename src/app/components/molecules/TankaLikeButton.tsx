@@ -1,17 +1,14 @@
 'use client'
 
-import { BASE_PATH } from '@/config/basePath'
 import { Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { fetchTankaLike, postTankaLike } from './tankaLikeApi'
 
 interface TankaLikeButtonProps {
   tweetId: string
   initialLiked?: boolean
   initialLikeCount?: number
 }
-
-// /api/tanka-likes の GET・POST が返す項目のうち、このボタンが読むもの
-type TankaLikeResponse = { likeCount: number; isLiked: boolean }
 
 const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
   tweetId,
@@ -25,18 +22,10 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
 
   useEffect(() => {
     const fetchLikeInfo = async () => {
-      try {
-        const response = await fetch(
-          `${BASE_PATH}/api/tanka-likes?tweetId=${tweetId}`,
-        )
-
-        if (response.ok) {
-          const data: TankaLikeResponse = await response.json()
-          setLikeCount(data.likeCount)
-          setIsLiked(data.isLiked)
-        }
-      } catch (error) {
-        console.error('いいね情報の取得に失敗しました:', error)
+      const data = await fetchTankaLike(tweetId)
+      if (data !== null) {
+        setLikeCount(data.likeCount)
+        setIsLiked(data.isLiked)
       }
     }
     fetchLikeInfo()
@@ -48,23 +37,11 @@ const TankaLikeButton: React.FC<TankaLikeButtonProps> = ({
     try {
       setIsLoading(true)
       setIsAnimating(true)
-      const newLikedState = !isLiked
-
-      const response = await fetch(`${BASE_PATH}/api/tanka-likes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tweetId: tweetId, liked: newLikedState }),
-      })
-
-      if (response.ok) {
-        const data: TankaLikeResponse = await response.json()
+      const data = await postTankaLike(tweetId, !isLiked)
+      if (data !== null) {
         setLikeCount(data.likeCount)
         setIsLiked(data.isLiked)
-      } else {
-        throw new Error('APIリクエストが失敗しました')
       }
-    } catch (error) {
-      console.error('いいねの更新に失敗しました:', error)
     } finally {
       setIsLoading(false)
       // アニメーション終了後に状態をリセット
