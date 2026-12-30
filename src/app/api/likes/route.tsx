@@ -102,6 +102,18 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// いいね Issue から GET の応答（いいね数と Issue 番号）を作る
+function toLikeData(
+  articleId: string,
+  issue: { number: number; body?: string | null },
+) {
+  return {
+    articleId,
+    likeCount: parseLikeCount(issue.body || '0'),
+    issueNumber: issue.number,
+  }
+}
+
 // いいね数を取得する関数
 async function getLikeCount(articleId: string) {
   try {
@@ -109,26 +121,14 @@ async function getLikeCount(articleId: string) {
     const likeIssue = await findLikeIssue(articleId)
 
     if (likeIssue) {
-      // Issueのbodyからいいね数を取得
-      const likeCount = parseLikeCount(likeIssue.body || '0')
-      return {
-        articleId,
-        likeCount,
-        issueNumber: likeIssue.number,
-      }
+      return toLikeData(articleId, likeIssue)
     } else {
       // 記事のいいねIssueがまだない場合は新規作成
       // 作成前に再度確認して重複を防ぐ
       const doubleCheckIssue = await findLikeIssue(articleId)
 
       if (doubleCheckIssue) {
-        // 再確認で見つかった場合は既存のイシューを使用
-        const likeCount = parseLikeCount(doubleCheckIssue.body || '0')
-        return {
-          articleId,
-          likeCount,
-          issueNumber: doubleCheckIssue.number,
-        }
+        return toLikeData(articleId, doubleCheckIssue)
       }
 
       // 確実に存在しない場合のみ新規作成
@@ -153,12 +153,7 @@ async function getLikeCount(articleId: string) {
         // 作成失敗時は再度検索を試行
         const retryIssue = await findLikeIssue(articleId)
         if (retryIssue) {
-          const likeCount = parseLikeCount(retryIssue.body || '0')
-          return {
-            articleId,
-            likeCount,
-            issueNumber: retryIssue.number,
-          }
+          return toLikeData(articleId, retryIssue)
         }
 
         // それでも見つからない場合はエラーを投げる
