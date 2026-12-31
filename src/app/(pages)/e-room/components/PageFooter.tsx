@@ -33,19 +33,21 @@ const PageFooter = () => (
     <div className="flex justify-center space-x-6 text-teal dark:text-night-teal">
       <a
         href="https://www.instagram.com/motoshi_cocoa"
+        aria-label="Instagram"
         rel="noopener noreferrer"
         target="_blank"
         className="transition-transform hover:scale-110"
       >
-        <FaInstagram size={24} />
+        <FaInstagram size={24} aria-hidden />
       </a>
       <a
         href="https://x.com/cocoahearts21"
+        aria-label="X"
         rel="noopener noreferrer"
         target="_blank"
         className="transition-transform hover:scale-110"
       >
-        <FaXTwitter size={24} />
+        <FaXTwitter size={24} aria-hidden />
       </a>
     </div>
   </footer>
