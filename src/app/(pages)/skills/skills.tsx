@@ -12,6 +12,18 @@ export interface Skill {
   total: number
 }
 
+export const sumPeriods = (periods: Period[]): number =>
+  periods.reduce((sum, period) => sum + (period.end - period.start), 0)
+
+export const sortByTotalDesc = (skills: Skill[]): Skill[] =>
+  [...skills].sort((a, b) => b.total - a.total)
+
+const toSkill = (name: string, periods: Period[]): Skill => ({
+  name,
+  periods,
+  total: sumPeriods(periods),
+})
+
 // 月と目盛りの対応メモ
 // 1月：
 // 2月：+0.1
@@ -31,48 +43,20 @@ export const useSkills = () => {
   const { t } = useI18n()
 
   const skills: Skill[] = [
-    {
-      name: t.skills.skillNames.php,
-      periods: [{ start: 2020.4, end: 2024.6 }],
-      total: 2024.6 - 2020.4,
-    },
-    {
-      name: t.skills.skillNames.react,
-      periods: [
-        { start: 2020.7, end: 2020.8 },
-        { start: 2024.6, end: max },
-      ],
-      total: max - 2024.6 + (2020.8 - 2020.7),
-    },
-    {
-      name: t.skills.skillNames.vue,
-      periods: [
-        { start: 2020.8, end: 2023.6 },
-        { start: 2024.4, end: max },
-      ],
-      total: max - 2024.4 + (2023.6 - 2020.8),
-    },
-    {
-      name: t.skills.skillNames.unity,
-      periods: [{ start: 2021.6, end: 2021.7 }],
-      total: 2021.7 - 2021.6,
-    },
-    {
-      name: t.skills.skillNames.python,
-      periods: [{ start: 2022.8, end: max }],
-      total: max - 2022.8,
-    },
-    {
-      name: t.skills.skillNames.flutter,
-      periods: [{ start: 2022.8, end: 2024.6 }],
-      total: 2024.6 - 2022.8,
-    },
-    {
-      name: t.skills.skillNames.reactNative,
-      periods: [{ start: 2025.5, end: max }],
-      total: max - 2025.5,
-    },
+    toSkill(t.skills.skillNames.php, [{ start: 2020.4, end: 2024.6 }]),
+    toSkill(t.skills.skillNames.react, [
+      { start: 2020.7, end: 2020.8 },
+      { start: 2024.6, end: max },
+    ]),
+    toSkill(t.skills.skillNames.vue, [
+      { start: 2020.8, end: 2023.6 },
+      { start: 2024.4, end: max },
+    ]),
+    toSkill(t.skills.skillNames.unity, [{ start: 2021.6, end: 2021.7 }]),
+    toSkill(t.skills.skillNames.python, [{ start: 2022.8, end: max }]),
+    toSkill(t.skills.skillNames.flutter, [{ start: 2022.8, end: 2024.6 }]),
+    toSkill(t.skills.skillNames.reactNative, [{ start: 2025.5, end: max }]),
   ]
 
-  return skills.sort((a, b) => b.total - a.total)
+  return sortByTotalDesc(skills)
 }
