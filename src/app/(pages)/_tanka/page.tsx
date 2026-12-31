@@ -1,6 +1,5 @@
 'use client'
 
-import { BASE_PATH } from '@/config/basePath'
 import type { TankaData, TankaResponse } from '@/types/tanka'
 import { motion } from 'framer-motion'
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
@@ -8,39 +7,8 @@ import { useI18n } from '../../../i18n/context'
 import TankaSkeleton from '../../components/atoms/TankaSkeleton'
 import TankaCard from '../../components/molecules/TankaCard'
 import PageFace from '../../components/organisms/PageFace'
-import {
-  clearCache,
-  clearExpiredCache,
-  getCacheKey,
-  getFromCache,
-  setCache,
-} from './tankaCache'
-
-const TANKA_PAGE_LIMIT = 12
-
-const loadTankaPage = async (page: number): Promise<TankaResponse> => {
-  const cacheKey = getCacheKey(page, TANKA_PAGE_LIMIT)
-  const cachedData = getFromCache(cacheKey)
-  if (cachedData) {
-    return cachedData
-  }
-
-  const response = await fetch(
-    `${BASE_PATH}/api/tanka?page=${page}&limit=${TANKA_PAGE_LIMIT}`,
-    {
-      headers: {
-        'Cache-Control': 'max-age=300', // ブラウザキャッシュも5分
-      },
-    },
-  )
-  if (!response.ok) {
-    throw new Error('短歌データの取得に失敗しました')
-  }
-
-  const data: TankaResponse = await response.json()
-  setCache(cacheKey, data)
-  return data
-}
+import { clearCache, clearExpiredCache } from './tankaCache'
+import { loadTankaPage } from './tankaPageApi'
 
 interface InfiniteScrollState {
   currentPage: number
