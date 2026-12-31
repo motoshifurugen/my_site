@@ -40,6 +40,7 @@ import {
   isChapter6Route,
   parseLanguage,
 } from '../data/chapterStart'
+import { preloadAllImages } from '../data/preloadImages'
 import {
   type BackgroundKey,
   type CharacterImageKey,
@@ -115,34 +116,6 @@ const ALL_IMAGES_TO_PRELOAD = [
   kise3,
   saegusa1,
 ] as const
-
-// 画像プリロード関数
-const preloadAllImages = (
-  onProgress: (progress: number) => void,
-): Promise<void> => {
-  const totalImages = ALL_IMAGES_TO_PRELOAD.length
-  let loadedCount = 0
-
-  const loadImage = (imageSrc: { src: string } | string): Promise<void> => {
-    return new Promise((resolve) => {
-      const img = new window.Image()
-      const src = typeof imageSrc === 'string' ? imageSrc : imageSrc.src
-      img.onload = () => {
-        loadedCount++
-        onProgress(Math.round((loadedCount / totalImages) * 100))
-        resolve()
-      }
-      img.onerror = () => {
-        loadedCount++
-        onProgress(Math.round((loadedCount / totalImages) * 100))
-        resolve()
-      }
-      img.src = src
-    })
-  }
-
-  return Promise.all(ALL_IMAGES_TO_PRELOAD.map(loadImage)).then(() => {})
-}
 
 // 1文字ずつフェードインするテキストコンポーネント
 const FadeInText = ({
@@ -362,7 +335,7 @@ const ChapterPlayer = () => {
       setLoadingProgress(0)
 
       // 画像をプリロード
-      await preloadAllImages(setLoadingProgress)
+      await preloadAllImages(ALL_IMAGES_TO_PRELOAD, setLoadingProgress)
 
       // プリロード完了後、少し待ってからゲーム開始
       setTimeout(() => {
