@@ -1,6 +1,7 @@
-import { apiBaseUrl } from '@/config/basePath'
 import type { OpenGraphData } from '@/types/openGraph'
 import React, { useEffect } from 'react'
+
+import { fetchOpenGraphData } from './openGraphApi'
 
 interface OpenGraphFetcherProps {
   url: string
@@ -12,21 +13,7 @@ const OpenGraphFetcher: React.FC<OpenGraphFetcherProps> = ({
   onFetch,
 }) => {
   useEffect(() => {
-    const fetchOgData = async () => {
-      const apiUrl = apiBaseUrl()
-      try {
-        const response = await fetch(
-          `${apiUrl}/og-fetch?url=${encodeURIComponent(url)}`,
-        )
-        const data = await response.json()
-        onFetch(data)
-      } catch (error) {
-        console.error('Failed to fetch Open Graph data', error)
-        onFetch(null)
-      }
-    }
-
-    fetchOgData()
+    fetchOpenGraphData(url).then(onFetch)
   }, [url, onFetch])
 
   return null
