@@ -27,8 +27,6 @@ import kise3 from '../../../../../img/rpg/person/kise_3.png'
 import saegusa1 from '../../../../../img/rpg/person/saegusa_1.png'
 import rainRoad from '../../../../../img/rpg/rain_road.png'
 import stationMorning from '../../../../../img/rpg/station_morning.png'
-import { chapter5 } from '../data/chapter5'
-import { chapter5 as chapter5Eng } from '../data/chapter5_eng'
 import {
   type Chapter6Route,
   getChapters,
@@ -40,6 +38,13 @@ import {
   isChapter6Route,
   parseLanguage,
 } from '../data/chapterStart'
+import {
+  CHAPTER6_CHOICE_CHAPTER_INDEX,
+  type EndingBackgroundKey,
+  getChapter6ChoiceSceneIndex,
+  getEndingView,
+  isChapter6ChoiceScene,
+} from '../data/ending'
 import { preloadAllImages } from '../data/preloadImages'
 import {
   type BackgroundKey,
@@ -82,6 +87,13 @@ const CHARACTER_IMAGES: Record<CharacterImageKey, StaticImageData> = {
   'kise_2.png': kise2,
   'kise_3.png': kise3,
   'saegusa_1.png': saegusa1,
+}
+
+const ENDING_BACKGROUND_IMAGES: Record<EndingBackgroundKey, StaticImageData> = {
+  rain_road: rainRoad,
+  night_platform: nightPlatform,
+  after_cafe: afterCafe,
+  blue_sky: blueSky,
 }
 
 const getBackgroundImage = (background: string): StaticImageData =>
@@ -482,9 +494,11 @@ const ChapterPlayer = () => {
   // 決定ボタンのクリックハンドラー
   const handleChoiceConfirm = () => {
     // 第5章の最後のシーンの選択の場合、第6章のルートを決定
-    const isChapter6Choice =
-      currentChapterIndex === 4 &&
-      currentSceneIndex === currentChapter?.scenes.length - 1
+    const isChapter6Choice = isChapter6ChoiceScene(
+      currentChapterIndex,
+      currentSceneIndex,
+      language,
+    )
     if (
       selectedChoiceId &&
       isChapter6Choice &&
@@ -528,32 +542,12 @@ const ChapterPlayer = () => {
 
   // エンディングページを表示
   if (showEnding) {
-    const endingLabel =
-      chapter6Route === 'bad_end'
-        ? 'Bad End'
-        : chapter6Route === 'true_end'
-          ? 'True End'
-          : 'Another End'
-
-    // エンディングルートに応じて背景画像を選択
-    const getEndingBackground = () => {
-      if (chapter6Route === 'bad_end') {
-        return rainRoad // Bad End用の暗い雰囲気の背景
-      } else if (chapter6Route === 'true_end') {
-        return nightPlatform // True End用の明るい背景
-      } else if (chapter6Route === 'another_end') {
-        return afterCafe // Another End用のカフェ背景
-      }
-      return blueSky // デフォルト
-    }
-
-    const endingBackground = getEndingBackground()
-    const endingBackgroundAlt =
-      chapter6Route === 'bad_end'
-        ? 'Rain Road'
-        : chapter6Route === 'true_end'
-          ? 'Blue Sky'
-          : 'After Cafe'
+    const {
+      label: endingLabel,
+      backgroundKey,
+      backgroundAlt: endingBackgroundAlt,
+    } = getEndingView(chapter6Route)
+    const endingBackground = ENDING_BACKGROUND_IMAGES[backgroundKey]
 
     return (
       <div
@@ -592,9 +586,8 @@ const ChapterPlayer = () => {
             onClick={(e) => {
               e.stopPropagation()
               // 第5章の最後のシーン（選択肢の場面）に戻る
-              setCurrentChapterIndex(4)
-              const chapter5Data = language === 'en' ? chapter5Eng : chapter5
-              setCurrentSceneIndex(chapter5Data.scenes.length - 1)
+              setCurrentChapterIndex(CHAPTER6_CHOICE_CHAPTER_INDEX)
+              setCurrentSceneIndex(getChapter6ChoiceSceneIndex(language))
               setCurrentLineIndex(0)
               setShowEnding(false)
               setChapter6Route(null)
