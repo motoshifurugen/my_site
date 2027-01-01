@@ -57,11 +57,12 @@ GitHub Pages 版（静的エクスポート）は 2026-12-14 にやめました�
 
 ```cpp
 src/
-└── components/
-    ├── atoms/       // ボタン・テキスト・アイコンなど最小単位
-    ├── molecules/   // 入力フォーム・カードなどの複合要素
-    ├── organisms/   // ヘッダー・記事リストなどのまとまり
-    └── templates/   // ページの骨組み
+└── app/
+    └── components/
+        ├── atoms/       // ボタン・テキスト・アイコンなど最小単位
+        ├── molecules/   // 入力フォーム・カードなどの複合要素
+        ├── organisms/   // ヘッダー・記事リストなどのまとまり
+        └── templates/   // ページの骨組み
 ```
 
 詳細なディレクトリ構成は [utihub（motoshifurugen/my_site）](https://uithub.com/motoshifurugen/my_site) 参照。
