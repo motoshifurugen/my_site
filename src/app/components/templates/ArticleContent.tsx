@@ -19,6 +19,7 @@ import 'prismjs/themes/prism-tomorrow.css'
 import React, { JSX, ReactNode } from 'react'
 
 import styles from './ArticleContent.module.css'
+import { parseCodeClassName } from './parseCodeClassName'
 
 interface ArticleContentProps {
   blogArticle: Post
@@ -44,12 +45,10 @@ const codeBlockComponents = {
 
     // コードブロックの場合
     const content = String(props.children || '')
-    const [lang, file] = (props.className || '')
-      .replace('language-', '')
-      .split(':')
+    const { language, fileName } = parseCodeClassName(props.className)
 
     return (
-      <CodeBlock language={lang} fileName={file}>
+      <CodeBlock language={language} fileName={fileName}>
         {content}
       </CodeBlock>
     )
