@@ -1,5 +1,6 @@
 import React from 'react'
 import { useI18n } from '../../../i18n/context'
+import { yearToLeftPercent } from './skillTimelineLayout'
 
 interface ChartHeaderProps {
   years: number[]
@@ -17,7 +18,7 @@ const ChartHeader: React.FC<ChartHeaderProps> = ({ years, totalYears }) => {
       </div>
       <div className="relative p-6">
         {years.map((year, index) => {
-          const left = ((year - 2019) / totalYears) * 100
+          const left = yearToLeftPercent(year, totalYears)
           return (
             <p
               key={index}

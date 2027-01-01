@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Skill } from '../../(pages)/skills/skills'
 import { useI18n } from '../../../i18n/context'
+import { periodToBarPercent } from './skillTimelineLayout'
 
 interface ChartRowProps {
   skill: Skill
@@ -18,14 +19,13 @@ const ChartRow: React.FC<ChartRowProps> = ({ skill, totalYears }) => {
           {skill.total.toFixed(1)}
           {t.skills.timeline.year}
           {skill.periods.map((period, i) => {
-            const startOffset = ((period.start - 2019) / totalYears) * 100
-            const width = ((period.end - period.start + 0.1) / totalYears) * 100
+            const { left, width } = periodToBarPercent(period, totalYears)
             return (
               <div
                 key={i}
                 className="absolute h-3 rounded-bar bg-teal bg-opacity-80"
                 style={{
-                  left: `${startOffset}%`,
+                  left: `${left}%`,
                   width: `${width}%`,
                 }}
               ></div>
