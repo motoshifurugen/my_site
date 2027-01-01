@@ -1,5 +1,5 @@
-// tankaCardView（TankaCard が短歌の行・タグのまとまり・category の表示名を決める関数）の
-// 単体テスト（Issue #396）。
+// tankaCardView（TankaCard が短歌の行・タグのまとまり・category の表示名・日付の表示を決める関数）の
+// 単体テスト（Issue #396、#658）。
 //
 // 実行: プロジェクトルートで `npm test`（node --import tsx --test）。
 
@@ -7,6 +7,7 @@ import type { TankaTag } from '@/types/tanka'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  formatTankaDate,
   getCategoryDisplayName,
   groupTagsByCategory,
   splitTankaLines,
@@ -176,4 +177,27 @@ test('getCategoryDisplayName: 未知の category はそのまま返す', () => {
   const actual = getCategoryDisplayName('season')
   // Then
   assert.equal(actual, 'season')
+})
+
+test('formatTankaDate: Z の無いローカル時刻の文字列を「2025年3月8日」の形にする', () => {
+  // Given: Z を付けないので、どのタイムゾーンで実行しても同じ日になる
+  const createdAt = '2025-03-08T12:00:00'
+  // When
+  const formatted = formatTankaDate(createdAt)
+  // Then
+  assert.equal(formatted, '2025年3月8日')
+})
+
+test('formatTankaDate: 日付として読めない文字列なら、toLocaleDateString と同じ値を返す', () => {
+  // Given
+  const createdAt = 'x'
+  // When
+  const formatted = formatTankaDate(createdAt)
+  // Then: 切り出す前の TankaCard と同じ式で求めた値と比べる
+  const expected = new Date(createdAt).toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+  assert.equal(formatted, expected)
 })
