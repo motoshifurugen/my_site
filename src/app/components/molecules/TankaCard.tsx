@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import TankaLikeButton from './TankaLikeButton'
 import {
+  formatTankaDate,
   getCategoryDisplayName,
   groupTagsByCategory,
   splitTankaLines,
@@ -41,14 +42,7 @@ const TankaCard: React.FC<TankaCardProps> = ({
   }, [])
 
   // 日付をフォーマット（メモ化）
-  const formattedDate = useMemo(() => {
-    const date = new Date(createdAt)
-    return date.toLocaleDateString('ja-JP', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }, [createdAt])
+  const formattedDate = useMemo(() => formatTankaDate(createdAt), [createdAt])
 
   const groupedTags = useMemo(() => groupTagsByCategory(tags), [tags])
 

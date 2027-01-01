@@ -24,3 +24,10 @@ export const groupTagsByCategory = (
 // category は DB の TEXT 列の値なので、未知の値は undefined にせずそのまま返す
 export const getCategoryDisplayName = (category: string): string =>
   CATEGORY_DISPLAY_NAMES[category] || category
+
+export const formatTankaDate = (createdAt: string): string =>
+  new Date(createdAt).toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
