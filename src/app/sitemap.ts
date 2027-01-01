@@ -1,6 +1,7 @@
 import { getAllPosts } from '@/app/api/utils/getPostData'
 import { SITE_URL, articleUrl } from '@/config/site'
 import { MetadataRoute } from 'next'
+import { toLastModified } from './sitemapLastModified'
 
 // リクエストごとに作らず、ビルド時に sitemap.xml として書き出す。
 export const dynamic = 'force-static'
@@ -35,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: articleUrl(post.slug),
-    lastModified: post.date ? new Date(post.date).toISOString() : currentDate,
+    lastModified: toLastModified(post.date, currentDate),
   }))
 
   // 台所図鑑の紹介ページ（検索から入る人向け）。記事の後ろに置き、先頭5件と記事の並びは変えない。
