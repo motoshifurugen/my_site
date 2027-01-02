@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { shouldRippleOnClick, toRipplePosition } from '../data/tapRipple'
 
 interface Ripple {
   id: number
@@ -20,8 +21,7 @@ const TapRipple = ({ containerRef }: TapRippleProps) => {
       if (!containerRef.current) return
 
       const rect = containerRef.current.getBoundingClientRect()
-      const x = clientX - rect.left
-      const y = clientY - rect.top
+      const { x, y } = toRipplePosition(clientX, clientY, rect)
 
       const newRipple: Ripple = {
         id: Date.now() + Math.random(),
@@ -50,7 +50,7 @@ const TapRipple = ({ containerRef }: TapRippleProps) => {
     }
 
     const handleClick = (e: MouseEvent) => {
-      if (e.detail > 0) {
+      if (shouldRippleOnClick(e.detail)) {
         addRipple(e.clientX, e.clientY)
       }
     }
