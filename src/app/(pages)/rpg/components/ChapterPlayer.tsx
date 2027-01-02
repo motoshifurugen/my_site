@@ -838,6 +838,7 @@ const ChapterPlayer = () => {
                 <div className="flex gap-1 rounded-2xl bg-slate-700/30 p-1">
                   <button
                     onClick={() => handleLanguageSelect('ja')}
+                    aria-pressed={language === 'ja'}
                     className={`flex-1 rounded-xl border-2 px-6 py-4 text-sm font-medium transition-colors duration-300 md:text-base ${
                       language === 'ja'
                         ? 'border-white/30 bg-slate-600/40 text-white'
@@ -848,6 +849,7 @@ const ChapterPlayer = () => {
                   </button>
                   <button
                     onClick={() => handleLanguageSelect('en')}
+                    aria-pressed={language === 'en'}
                     className={`flex-1 rounded-xl border-2 px-6 py-4 text-sm font-medium transition-colors duration-300 md:text-base ${
                       language === 'en'
                         ? 'border-white/30 bg-slate-600/40 text-white'
