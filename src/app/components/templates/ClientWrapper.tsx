@@ -8,28 +8,13 @@ import Header from '@/app/components/templates/Header'
 import { I18nProvider } from '@/i18n'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
-import { BASE_PATH } from '../../../config/basePath'
+import { isChromelessPath } from './chromelessPath'
 
 const ClientWrapper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [isLoading, setIsLoading] = useState(true)
   const pathname = usePathname()
-  const isRpgPage =
-    pathname?.startsWith(`${BASE_PATH}/rpg`) || pathname?.startsWith('/rpg')
-  const isPrivacyPage =
-    pathname?.startsWith(`${BASE_PATH}/my-kitchen/privacy`) ||
-    pathname?.startsWith('/my-kitchen/privacy') ||
-    pathname?.startsWith(`${BASE_PATH}/hugmi/privacy`) ||
-    pathname?.startsWith('/hugmi/privacy') ||
-    pathname?.startsWith(`${BASE_PATH}/ng-word-checker/privacy`) ||
-    pathname?.startsWith('/ng-word-checker/privacy')
-  const isTermsPage =
-    pathname?.startsWith(`${BASE_PATH}/my-kitchen/terms`) ||
-    pathname?.startsWith('/my-kitchen/terms')
-  const isLegalPage =
-    pathname?.startsWith(`${BASE_PATH}/my-kitchen/legal`) ||
-    pathname?.startsWith('/my-kitchen/legal')
 
   useEffect(() => {
     setTimeout(() => {
@@ -38,7 +23,7 @@ const ClientWrapper: React.FC<{ children: React.ReactNode }> = ({
   }, [])
 
   // RPGページ、プライバシーページ、利用規約ページ、または特定商取引法ページの場合は、ヘッダーとフッターを表示しない
-  if (isRpgPage || isPrivacyPage || isTermsPage || isLegalPage) {
+  if (isChromelessPath(pathname)) {
     return (
       <I18nProvider>
         <HtmlLangUpdater />
