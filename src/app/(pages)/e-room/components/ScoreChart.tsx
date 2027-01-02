@@ -3,6 +3,16 @@
 import { motion } from 'framer-motion'
 
 import type { ScoreChartConfig, SkillType } from '../types'
+import {
+  HEIGHT,
+  PADDING_BOTTOM,
+  PADDING_LEFT,
+  PADDING_RIGHT,
+  WIDTH,
+  getPathForSkill,
+  xForIndex,
+  yForScore,
+} from './scoreChartLayout'
 
 const SKILLS: SkillType[] = [
   'Overall',
@@ -12,34 +22,12 @@ const SKILLS: SkillType[] = [
   'Speaking',
 ]
 
-const WIDTH = 320
-const HEIGHT = 200
-const PADDING_LEFT = 35
-const PADDING_RIGHT = 20
-const PADDING_TOP = 20
-const PADDING_BOTTOM = 30
-
 // 設定駆動の折れ線スコアチャート。IELTS / Duolingo を同一実装で描き分ける。
 // 旧 page.tsx の Chart / DuolingoChart（ほぼ同一の SVG）を config で統合したもの。
 const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
   const { title, tests, colors, minScore, maxScore, gridLines, labels } = config
 
-  const xForIndex = (index: number) =>
-    (index / (tests.length - 1)) * (WIDTH - PADDING_LEFT - PADDING_RIGHT) +
-    PADDING_LEFT
-
-  const yForScore = (score: number) =>
-    HEIGHT -
-    ((score - minScore) / (maxScore - minScore)) *
-      (HEIGHT - PADDING_TOP - PADDING_BOTTOM) -
-    PADDING_BOTTOM
-
-  const getPathForSkill = (skill: SkillType) =>
-    tests
-      .map((test, index) => `${xForIndex(index)},${yForScore(test[skill])}`)
-      .join(' ')
-
-  const targetY = yForScore(config.targetScore)
+  const targetY = yForScore(config.targetScore, minScore, maxScore)
 
   return (
     <div className="w-full rounded-surface bg-white p-6 shadow-card dark:bg-night-gray dark:text-night-white">
@@ -82,7 +70,7 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
           {gridLines.map((score) => {
             // Skip the target score line; it is drawn separately below.
             if (score === config.targetScore) return null
-            const y = yForScore(score)
+            const y = yForScore(score, minScore, maxScore)
             return (
               <line
                 key={`grid-${score}`}
@@ -99,7 +87,7 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
 
           {/* Y-axis labels */}
           {labels.map((score) => {
-            const y = yForScore(score)
+            const y = yForScore(score, minScore, maxScore)
             return (
               <text
                 key={`label-${score}`}
@@ -143,7 +131,7 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
           {SKILLS.map((skill) => (
             <motion.path
               key={skill}
-              d={`M ${getPathForSkill(skill)}`}
+              d={`M ${getPathForSkill(tests, skill, minScore, maxScore)}`}
               fill="none"
               stroke={colors[skill]}
               strokeWidth={skill === 'Overall' ? '4' : '1.5'}
@@ -164,8 +152,8 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
               return (
                 <motion.circle
                   key={`${skill}-${index}`}
-                  cx={xForIndex(index)}
-                  cy={yForScore(test[skill])}
+                  cx={xForIndex(index, tests.length)}
+                  cy={yForScore(test[skill], minScore, maxScore)}
                   r={isOverall ? '3' : '2'}
                   fill="#fff"
                   stroke={colors[skill]}
@@ -183,7 +171,7 @@ const ScoreChart = ({ config }: { config: ScoreChartConfig }) => {
           {tests.map((test, index) => (
             <text
               key={test.date}
-              x={xForIndex(index)}
+              x={xForIndex(index, tests.length)}
               y={HEIGHT - PADDING_BOTTOM + 20}
               fontSize="9"
               fill="currentColor"
