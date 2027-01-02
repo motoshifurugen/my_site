@@ -55,6 +55,11 @@ import {
 } from '../data/sceneAssets'
 import { getClickResult, getNextScenePosition } from '../data/sceneProgress'
 import {
+  getCurrentLine,
+  getVisibleCharacters,
+  shouldShowChoices,
+} from '../data/sceneView'
+import {
   getTextBoxStyle,
   getTransitionOverlayStyle,
   type TransitionPhase,
@@ -522,7 +527,7 @@ const ChapterPlayer = () => {
     if (isTransitioning) return
 
     // 選択肢が表示されている場合は、通常のクリック処理を無視
-    if (shouldShowChoices) return
+    if (showChoices) return
 
     const result = getClickResult(
       chapters,
@@ -636,16 +641,20 @@ const ChapterPlayer = () => {
   const currentScene = currentChapter.scenes[currentSceneIndex]
   const currentBackground = getBackgroundImage(currentScene.background)
 
-  const currentLine =
-    currentScene.lines[currentLineIndex] || currentScene.lines[0]
+  const currentLine = getCurrentLine(currentScene, currentLineIndex)
+  const {
+    shouldShowFrame: shouldShowCharacters,
+    characters: visibleCharacters,
+  } = getVisibleCharacters(currentLine, currentScene)
 
   // 現在のシーンの選択肢を取得
   const choices = currentScene.options || []
   // シーンの最後の行が表示され、テキストが完了したときに選択肢を表示
-  const shouldShowChoices =
-    choices.length > 0 &&
-    currentLineIndex === currentScene.lines.length - 1 &&
-    isTextComplete
+  const showChoices = shouldShowChoices(
+    currentScene,
+    currentLineIndex,
+    isTextComplete,
+  )
 
   // 選択肢ボタンのクリックハンドラー（選択状態を更新）
   const handleChoiceSelect = (choiceId: string) => {
@@ -897,59 +906,56 @@ const ChapterPlayer = () => {
       />
 
       {/* キャラクター画像 */}
-      {((currentLine.characters && currentLine.characters.length > 0) ||
-        (currentScene.characters && currentScene.characters.length > 0)) && (
+      {shouldShowCharacters && (
         <div className="absolute inset-0 z-[5] flex items-center justify-center">
-          {(currentLine.characters || currentScene.characters || []).map(
-            (character, index) => {
-              const characterImage = getCharacterImage(character.image)
-              if (!characterImage) return null
+          {visibleCharacters.map((character, index) => {
+            const characterImage = getCharacterImage(character.image)
+            if (!characterImage) return null
 
-              const positionClass =
-                character.position === 'left'
-                  ? 'justify-start'
-                  : character.position === 'right'
-                    ? 'justify-end'
-                    : 'justify-center'
+            const positionClass =
+              character.position === 'left'
+                ? 'justify-start'
+                : character.position === 'right'
+                  ? 'justify-end'
+                  : 'justify-center'
 
-              return (
-                <div
-                  key={index}
-                  className={`absolute flex w-full ${positionClass}`}
-                  style={{
-                    top: '2rem',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    opacity:
-                      transitionPhase === 'fadeOut' ||
-                      transitionPhase === 'white' ||
-                      transitionPhase === 'waiting' ||
-                      transitionPhase === 'fadeIn'
-                        ? 0
-                        : 1,
-                    transition:
-                      transitionPhase === 'fadeOut'
-                        ? 'opacity 0.8s ease-out'
-                        : 'opacity 0.4s ease-out',
-                  }}
-                >
-                  <div className="relative h-full" style={{ maxWidth: '50%' }}>
-                    <Image
-                      src={characterImage}
-                      alt={character.image}
-                      width={800}
-                      height={1200}
-                      className="h-full w-auto object-contain"
-                      preload={index === 0}
-                      fetchPriority={index === 0 ? 'high' : undefined}
-                      quality={90}
-                    />
-                  </div>
+            return (
+              <div
+                key={index}
+                className={`absolute flex w-full ${positionClass}`}
+                style={{
+                  top: '2rem',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  opacity:
+                    transitionPhase === 'fadeOut' ||
+                    transitionPhase === 'white' ||
+                    transitionPhase === 'waiting' ||
+                    transitionPhase === 'fadeIn'
+                      ? 0
+                      : 1,
+                  transition:
+                    transitionPhase === 'fadeOut'
+                      ? 'opacity 0.8s ease-out'
+                      : 'opacity 0.4s ease-out',
+                }}
+              >
+                <div className="relative h-full" style={{ maxWidth: '50%' }}>
+                  <Image
+                    src={characterImage}
+                    alt={character.image}
+                    width={800}
+                    height={1200}
+                    className="h-full w-auto object-contain"
+                    preload={index === 0}
+                    fetchPriority={index === 0 ? 'high' : undefined}
+                    quality={90}
+                  />
                 </div>
-              )
-            },
-          )}
+              </div>
+            )
+          })}
         </div>
       )}
 
@@ -981,7 +987,7 @@ const ChapterPlayer = () => {
       {/* ゲーム画面のコンテンツエリア */}
       <div className="relative z-10 flex size-full flex-col">
         {/* 選択肢ボタン表示エリア（全画面表示） */}
-        {shouldShowChoices ? (
+        {showChoices ? (
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 md:px-8 md:py-12">
             <div className="container mx-auto flex w-full max-w-xl flex-col gap-3 pb-20 md:gap-4 md:pb-4">
               {choices.map((choice, index) => {
